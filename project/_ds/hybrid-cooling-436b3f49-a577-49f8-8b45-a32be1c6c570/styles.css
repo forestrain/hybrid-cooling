@@ -1,0 +1,11 @@
+/* ============================================================================
+ * Red Dot AI — Design System
+ * Global entry point. Consumers link THIS one file.
+ * Keep this file as @import lines only — no rules of its own.
+ * ========================================================================== */
+
+@import "./tokens/fonts.css";
+@import "./tokens/colors.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+@import "./tokens/base.css";

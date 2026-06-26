@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="ds/styles.css" />
+<style>
+  html, body { margin: 0; background: #020304; }
+  * { box-sizing: border-box; }
+  @keyframes hcBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes hcPulse { 0% { box-shadow: 0 0 0 0 rgba(212,33,40,.45); } 70% { box-shadow: 0 0 0 9px rgba(212,33,40,0); } 100% { box-shadow: 0 0 0 0 rgba(212,33,40,0); } }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  input[type=range] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px; outline: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); cursor: pointer; }
+</style>
+</helmet>
+
+<div data-theme="dark" style="display:flex;flex-direction:column;height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-sans);overflow:hidden">
+
+  <header style="flex:0 0 auto;height:56px;display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--border);background:var(--surface)">
+    <img src="ds/logo-dark.svg" alt="Red Dot AI" style="height:22px" />
+    <div style="border-left:1px solid var(--border);padding-left:14px;line-height:1.25">
+      <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap">Hybrid Cooling Digital Twin Sandbox</div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary)">混合冷却数字孪生沙盒 · extension surfaces</div>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:14px">
+      <div style="display:flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface-sunken)">
+        <span style="width:7px;height:7px;border-radius:999px;background:var(--success);animation:hcBlink 1.4s ease-in-out infinite"></span>
+        <span style="font-size:11px;font-weight:600;color:var(--text-secondary)">Engine live</span>
+        <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text)">PUE {{ headLivePue }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div style="flex:1;display:flex;min-height:0">
+
+    <nav style="width:214px;flex:0 0 214px;background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:2px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary);padding:2px 8px 8px">Modules</div>
+      <sc-for list="{{ navItems }}" as="it" hint-placeholder-count="9">
+        <button onClick="{{ it.onClick }}" style="{{ it.style }}">
+          <span style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px">{{ it.icon }}</span>
+          <span style="flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ it.label }}</span>
+          <span style="font-family:var(--font-mono);font-size:9px;font-weight:700;opacity:.65">{{ it.tag }}</span>
+        </button>
+      </sc-for>
+      <div style="margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--divider)">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:4px">Core engine</div>
+        <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">HybridCoolingEngine · weak air↔liquid coupling. Every surface reads the same live solve.</div>
+      </div>
+    </nav>
+
+    <main style="flex:1;min-width:0;overflow:auto;background:var(--bg)">
+
+      <sc-if value="{{ viewHome }}" hint-placeholder-val="{{ true }}">
+        <section style="padding:30px 36px 56px;max-width:1200px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">00 · Information architecture</div>
+          <h1 style="font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:10px 0 8px">Extension surfaces</h1>
+          <p style="max-width:680px;font-size:14px;line-height:1.65;color:var(--text-secondary);margin:0 0 26px">Eight surfaces wrap the same weak-coupling engine that drives the 3-panel sandbox — turning the real-time twin into an SLA Guard, Energy Optimizer and O&amp;M assistant. The strip below is the engine's live state; every module reads from it.</p>
+
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:34px">
+            <sc-for list="{{ homeStats }}" as="st" hint-placeholder-count="5">
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 15px">
+                <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)">{{ st.label }}</div>
+                <div style="font-family:var(--font-mono);font-size:23px;font-weight:700;color:var(--text);margin-top:8px;line-height:1">{{ st.value }}<span style="font-size:12px;color:var(--text-tertiary);font-weight:500;margin-left:3px">{{ st.unit }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:14px">Modules · ordered by plan priority</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+            <sc-for list="{{ extCards }}" as="c" hint-placeholder-count="8">
+              <button onClick="{{ c.onClick }}" style="text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 16px;cursor:pointer;font-family:var(--font-sans);display:flex;flex-direction:column;gap:7px;min-height:158px;transition:border-color .2s var(--ease-standard),transform .2s var(--ease-standard)" style-hover="border-color:var(--primary);transform:translateY(-2px)">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--primary)">{{ c.tag }}</span>
+                  <span style="display:flex;width:18px;height:18px;color:var(--text-tertiary)">{{ c.icon }}</span>
+                </div>
+                <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-top:2px">{{ c.title }}</div>
+                <div style="font-size:12px;line-height:1.55;color:var(--text-secondary)">{{ c.desc }}</div>
+                <div style="margin-top:auto;font-size:11px;font-weight:600;color:var(--primary)">Open →</div>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ viewExt1 }}">
+        <section style="padding:26px 32px 56px">
+          <sc-if value="{{ ext1List }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px">
+              <div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-1 · What-if</div>
+                <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Scenarios</h1>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-size:12px;color:var(--text-secondary)">{{ ext1SelText }}</span>
+                <button onClick="{{ ext1StartCompare }}" style="{{ ext1CompareBtnStyle }}">Compare side-by-side</button>
+              </div>
+            </div>
+
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+              <div style="display:grid;grid-template-columns:38px 1.6fr 1fr .7fr .8fr .9fr;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--surface-sunken)">
+                <span></span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary)">Scenario</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary)">Created</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);text-align:right">PUE</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);text-align:right">T_max</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);text-align:right">Status</span>
+              </div>
+              <sc-for list="{{ ext1Rows }}" as="r" hint-placeholder-count="6">
+                <div style="display:grid;grid-template-columns:38px 1.6fr 1fr .7fr .8fr .9fr;gap:10px;padding:13px 16px;border-bottom:1px solid var(--divider);align-items:center">
+                  <button onClick="{{ r.toggle }}" style="{{ r.checkStyle }}">{{ r.checkMark }}</button>
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                    <span style="width:8px;height:8px;border-radius:999px;flex:0 0 8px;background:{{ r.dot }}"></span>
+                    <span style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span>
+                  </div>
+                  <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-tertiary)">{{ r.created }}</span>
+                  <span style="font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--text);text-align:right">{{ r.pue }}</span>
+                  <span style="font-family:var(--font-mono);font-size:13px;font-weight:600;text-align:right;color:{{ r.tmaxColor }}">{{ r.tmax }}</span>
+                  <span style="display:flex;justify-content:flex-end"><span style="{{ r.badgeStyle }}">{{ r.sevLabel }}</span></span>
+                </div>
+              </sc-for>
+            </div>
+            <p style="font-size:11.5px;color:var(--text-tertiary);margin:14px 2px 0;line-height:1.5">Select exactly two scenarios, then compare. Status badges replace the spec's emoji with the brand's dot + word vocabulary (Optimal / Review / Alert / Archived).</p>
+          </sc-if>
+
+          <sc-if value="{{ ext1Compare }}">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+              <button onClick="{{ ext1Back }}" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-secondary);font-family:var(--font-sans);font-size:12px;font-weight:600;cursor:pointer">← Back</button>
+              <div style="font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--text)">{{ cmpTitle }}</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+              <sc-for list="{{ cmpCols }}" as="col" hint-placeholder-count="2">
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 20px">
+                  <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+                    <span style="width:9px;height:9px;border-radius:999px;background:{{ col.dot }}"></span>
+                    <span style="font-size:15px;font-weight:700;color:var(--text)">{{ col.name }}</span>
+                  </div>
+                  <div style="display:flex;gap:18px;margin-bottom:16px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">
+                    <span>pump <b style="color:var(--text)">{{ col.pump }}</b></span>
+                    <span>CRAC <b style="color:var(--text)">{{ col.crac }}</b></span>
+                    <span>cov <b style="color:var(--text)">{{ col.cov }}</b></span>
+                  </div>
+                  <div style="border-radius:6px;overflow:hidden;margin-bottom:6px">{{ col.heat }}</div>
+                  <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:16px">Air field · T_max {{ col.tmax }}°C{{ col.tmaxFlag }}</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <sc-for list="{{ col.kpis }}" as="k" hint-placeholder-count="5">
+                      <div style="background:var(--surface-sunken);border:1px solid var(--border);border-radius:10px;padding:9px 11px">
+                        <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)">{{ k.label }}</div>
+                        <div style="font-family:var(--font-mono);font-size:15px;font-weight:700;color:{{ k.color }};margin-top:4px">{{ k.value }}<span style="font-size:10px;color:var(--text-tertiary);font-weight:500;margin-left:2px">{{ k.unit }}</span></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:14px">Delta summary</div>
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px">
+                <sc-for list="{{ cmpDeltas }}" as="d" hint-placeholder-count="5">
+                  <div>
+                    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:5px">{{ d.label }}</div>
+                    <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:{{ d.color }}">{{ d.delta }}</div>
+                    <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-tertiary);margin-top:2px">{{ d.detail }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:10px;padding:13px 15px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--primary)">
+                <span style="color:var(--primary);font-size:14px">✦</span>
+                <span style="font-size:13px;color:var(--text);line-height:1.55">{{ cmpInsight }}</span>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ viewExt2 }}">
+        <section style="padding:24px 28px 48px">
+          <div style="margin-bottom:18px">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-2 · Replay</div>
+            <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Event timeline</h1>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button onClick="{{ ext2Start }}" style="height:32px;width:36px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-secondary);cursor:pointer;font-size:12px">⏮</button>
+              <button onClick="{{ ext2Bk }}" style="height:32px;padding:0 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-secondary);cursor:pointer;font-family:var(--font-mono);font-size:11px;font-weight:600">−30s</button>
+              <button onClick="{{ ext2Play }}" style="height:32px;padding:0 16px;border:none;border-radius:8px;background:var(--primary);color:var(--text-on-primary);cursor:pointer;font-family:var(--font-sans);font-size:12.5px;font-weight:700">{{ ext2PlayLabel }}</button>
+              <button onClick="{{ ext2Fw }}" style="height:32px;padding:0 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-secondary);cursor:pointer;font-family:var(--font-mono);font-size:11px;font-weight:600">+30s</button>
+              <button onClick="{{ ext2End }}" style="height:32px;width:36px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-secondary);cursor:pointer;font-size:12px">⏭</button>
+              <div style="width:1px;height:24px;background:var(--divider);margin:0 4px"></div>
+              <span style="font-size:11px;color:var(--text-tertiary);margin-right:2px">Speed</span>
+              <sc-for list="{{ ext2Speeds }}" as="sp" hint-placeholder-count="3">
+                <button onClick="{{ sp.onClick }}" style="{{ sp.style }}">{{ sp.label }}</button>
+              </sc-for>
+              <span style="margin-left:auto;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text)">{{ ext2Clock }}</span>
+            </div>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:12px">
+              <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--text-tertiary)">00:00:00</span>
+              <input type="range" min="0" max="1800" step="1" value="{{ tPos }}" onChange="{{ ext2SetPos }}" style="{{ ext2ScrubStyle }}" />
+              <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--text-tertiary)">00:30:00</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin:16px 0">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                <span style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)">Event log</span>
+                <div style="display:flex;gap:6px">
+                  <sc-for list="{{ ext2Filters }}" as="f" hint-placeholder-count="3">
+                    <button onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ ext2Events }}" as="e" hint-placeholder-count="10">
+                  <div style="display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--divider)">
+                    <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-tertiary);width:62px;flex:0 0 62px">{{ e.tLabel }}</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px;width:88px;flex:0 0 88px">
+                      <span style="width:7px;height:7px;border-radius:999px;background:{{ e.dotColor }}"></span>
+                      <span style="font-size:10.5px;font-weight:700;color:{{ e.dotColor }}">{{ e.typeLabel }}</span>
+                    </span>
+                    <span style="flex:1;font-size:12px;color:var(--text-secondary);min-width:0">{{ e.title }}</span>
+                    <button onClick="{{ e.jump }}" style="flex:0 0 auto;height:24px;padding:0 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text-secondary);cursor:pointer;font-family:var(--font-sans);font-size:10.5px;font-weight:600">Jump</button>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <span style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)">State at cursor</span>
+                <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--primary)">{{ ext2Clock }}</span>
+              </div>
+              <sc-for list="{{ ext2Cursor }}" as="c" hint-placeholder-count="3">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--divider)">
+                  <span style="font-size:12.5px;color:var(--text-secondary)">{{ c.label }}</span>
+                  <span style="font-family:var(--font-mono);font-size:15px;font-weight:700;color:{{ c.color }}">{{ c.value }}<span style="font-size:10px;color:var(--text-tertiary);font-weight:500;margin-left:2px">{{ c.unit }}</span></span>
+                </div>
+              </sc-for>
+              <div style="margin-top:14px;padding:11px 13px;border-radius:10px;background:var(--surface-sunken);border:1px solid var(--border)">
+                <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:5px">Last event · {{ ext2Fired }} fired</div>
+                <div style="font-size:12px;color:var(--text);line-height:1.5">{{ ext2Last }}</div>
+              </div>
+              <button onClick="{{ ext2OpenRca }}" style="margin-top:auto;margin-top:14px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font-family:var(--font-sans);font-size:12px;font-weight:600">Open root-cause analysis →</button>
+            </div>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px 12px">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:8px">Timeline strip · drag scrubber to replay</div>
+            {{ ext2Strip }}
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ viewExt4 }}">
+        <section style="padding:24px 28px 48px;max-width:1000px">
+          <div style="margin-bottom:18px">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-4 · Trust</div>
+            <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Model confidence</h1>
+          </div>
+
+          <div style="display:flex;gap:11px;padding:13px 16px;border-radius:12px;background:var(--info-soft);border:1px solid var(--info);margin-bottom:18px">
+            <span style="color:var(--info-fg);font-size:14px;flex:0 0 auto">ℹ</span>
+            <span style="font-size:13px;color:var(--text);line-height:1.55">Results from this sandbox are approximations for trend analysis and control-strategy validation. They are <b>not</b> equivalent to a full CFD verification result.</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ ext4Rows }}" as="r" hint-placeholder-count="6">
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:268px 1fr;gap:24px">
+                <div>
+                  <span style="{{ r.badgeStyle }}"><span style="width:7px;height:7px;border-radius:999px;background:{{ r.dot }}"></span>{{ r.status }}</span>
+                  <div style="font-size:15px;font-weight:700;color:var(--text);margin:11px 0 12px">{{ r.name }}</div>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div style="flex:1;height:8px;border-radius:999px;background:var(--surface-sunken);overflow:hidden"><div style="{{ r.barStyle }}"></div></div>
+                    <span style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:{{ r.confColor }}">{{ r.c }}%</span>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:9px">
+                  <div style="display:grid;grid-template-columns:84px 1fr;gap:12px">
+                    <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);padding-top:1px">Source</span>
+                    <span style="font-size:12.5px;color:var(--text-secondary);line-height:1.5">{{ r.source }}</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:84px 1fr;gap:12px">
+                    <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);padding-top:1px">Limitation</span>
+                    <span style="font-size:12.5px;color:var(--text-secondary);line-height:1.5">{{ r.limit }}</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:84px 1fr;gap:12px">
+                    <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);padding-top:1px">Upgrade</span>
+                    <span style="font-size:12.5px;color:var(--text-secondary);line-height:1.5">{{ r.upgrade }}</span>
+                  </div>
+                  <sc-if value="{{ r.action }}">
+                    <button onClick="{{ r.onAction }}" style="align-self:flex-start;margin-top:3px;height:30px;padding:0 13px;border:1px solid var(--primary);border-radius:8px;background:var(--primary-soft);color:var(--primary);cursor:pointer;font-family:var(--font-sans);font-size:11.5px;font-weight:700">{{ r.action }}</button>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:20px">
+            <div style="flex:0 0 auto">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)">Overall system confidence</div>
+              <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span style="font-family:var(--font-mono);font-size:30px;font-weight:700;color:var(--warning-fg)">{{ ext4Overall }}%</span><span style="font-size:13px;font-weight:700;color:var(--warning-fg)">Moderate</span></div>
+            </div>
+            <div style="flex:1;height:10px;border-radius:999px;background:var(--surface-sunken);overflow:hidden"><div style="{{ ext4OverallBar }}"></div></div>
+            <div style="flex:0 0 250px;font-size:11.5px;color:var(--text-tertiary);line-height:1.5">Use for: trend direction, control-strategy testing, hotspot-risk ranking. Not for: absolute PUE SLA reporting or safety certification.</div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ viewExt3 }}">
+        <section style="padding:24px 28px 48px;max-width:1000px">
+          <div style="margin-bottom:16px">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-3 · Diagnosis</div>
+            <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Root-cause analysis</h1>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;background:var(--error-soft);border:1px solid var(--error);margin-bottom:18px">
+            <span style="width:9px;height:9px;border-radius:999px;background:var(--error);flex:0 0 auto;animation:hcBlink 1.2s ease-in-out infinite"></span>
+            <div style="flex:1;min-width:0">
+              <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--error-fg);letter-spacing:.04em">PLATE_OVERTEMP · R2 / CP-R2</div>
+              <div style="font-size:13px;color:var(--text);margin-top:2px">T_plate = 63.4°C &gt; limit 60°C · triggered 00:12:00 · <span style="color:var(--success-fg);font-weight:600">resolved 00:16:30</span></div>
+            </div>
+            <button onClick="{{ ext3ViewTimeline }}" style="flex:0 0 auto;height:32px;padding:0 13px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font-family:var(--font-sans);font-size:12px;font-weight:600">View in timeline →</button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <span style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)">Root-cause chain</span>
+            <div style="display:flex;gap:3px;padding:3px;background:var(--surface-sunken);border:1px solid var(--border);border-radius:10px">
+              <button onClick="{{ ext3SetChain }}" style="{{ ext3ChainStyle }}">Causal chain</button>
+              <button onClick="{{ ext3SetGraph }}" style="{{ ext3GraphStyle }}">Cause graph</button>
+            </div>
+          </div>
+
+          <sc-if value="{{ rcaChain }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;margin-bottom:24px">
+              <sc-for list="{{ ext3Steps }}" as="s" hint-placeholder-count="7">
+                <div style="display:grid;grid-template-columns:26px 1fr;gap:16px">
+                  <div style="display:flex;flex-direction:column;align-items:center">
+                    <div style="{{ s.numStyle }}">{{ s.n }}</div>
+                    <sc-if value="{{ s.notLast }}"><div style="flex:1;width:2px;background:var(--divider);margin:4px 0"></div></sc-if>
+                  </div>
+                  <div style="padding-bottom:16px">
+                    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 16px">
+                      <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+                        <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-tertiary)">{{ s.t }}</span>
+                        <span style="{{ s.badge }}">{{ s.cat }}</span>
+                      </div>
+                      <div style="font-size:13.5px;font-weight:700;color:var(--text);line-height:1.4">{{ s.title }}</div>
+                      <div style="margin-top:8px;padding:8px 11px;border-radius:9px;background:var(--surface-sunken);font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);line-height:1.5">{{ s.effect }}</div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ rcaGraph }}">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 14px;margin-bottom:24px">
+              {{ ext3GraphEl }}
+              <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;padding-top:12px;border-top:1px solid var(--divider)">
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:3px;background:var(--info)"></span>User op</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:3px;background:var(--viz-liquid)"></span>Physics</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:3px;background:var(--viz-air)"></span>Coupling</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:3px;background:var(--warning)"></span>Thermal</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:3px;background:var(--error)"></span>Alarm</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:3px;background:var(--red-dot)"></span>Cascade</span>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:14px">Recommendations</div>
+            <sc-for list="{{ ext3Recs }}" as="g" hint-placeholder-count="2">
+              <div style="margin-bottom:14px">
+                <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px">{{ g.group }}</div>
+                <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+                  <div style="display:flex;gap:11px;padding:8px 0;border-bottom:1px solid var(--divider)">
+                    <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text-tertiary);flex:0 0 24px">{{ it.id }}</span>
+                    <span style="font-size:13px;color:var(--text-secondary);line-height:1.5">{{ it.text }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:6px;padding:13px 15px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--primary)">
+              <span style="color:var(--primary);font-size:14px">✦</span>
+              <span style="flex:1;font-size:13px;color:var(--text);line-height:1.5">Run scenario <b>“Pump72_V2-70pct”</b> vs current to quantify the thermal / energy trade-off.</span>
+              <button onClick="{{ ext3CreateScenario }}" style="flex:0 0 auto;height:32px;padding:0 14px;border:none;border-radius:8px;background:var(--primary);color:var(--text-on-primary);cursor:pointer;font-family:var(--font-sans);font-size:12px;font-weight:700">Create scenario →</button>
+            </div>
+            <div style="margin-top:12px;font-size:11.5px;color:var(--text-tertiary)">Confidence: <b style="color:var(--success-fg)">High</b> — physics-derived; Δmdot &gt; 50% is a strong causal signal.</div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ viewExt7 }}">
+        <section style="padding:24px 28px 48px;max-width:1040px">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-7 · Energy</div>
+              <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Optimization</h1>
+            </div>
+            <div style="display:flex;gap:3px;padding:3px;width:330px;background:var(--surface-sunken);border:1px solid var(--border);border-radius:11px">
+              <button onClick="{{ ext7SetManual }}" style="{{ ext7ModeManual }}">Manual</button>
+              <button onClick="{{ ext7SetSuggest }}" style="{{ ext7ModeSuggest }}">Auto-suggest</button>
+              <button onClick="{{ ext7SetAuto }}" style="{{ ext7ModeAuto }}">Auto-control</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:14px">Objective function</div>
+              <sc-for list="{{ ext7Obj }}" as="o" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                  <button onClick="{{ o.onToggle }}" style="{{ o.cbStyle }}">{{ o.cbMark }}</button>
+                  <span style="flex:0 0 168px;font-size:12.5px;color:var(--text)">{{ o.label }}</span>
+                  <input type="range" min="0" max="1" step="0.05" value="{{ o.w }}" onChange="{{ o.onW }}" style="{{ o.wFill }}" />
+                  <span style="flex:0 0 40px;text-align:right;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text-secondary)">{{ o.w }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:14px">Constraints · hard</div>
+              <sc-for list="{{ ext7Cons }}" as="c" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                  <button onClick="{{ c.onToggle }}" style="{{ c.cbStyle }}">{{ c.cbMark }}</button>
+                  <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--text)">{{ c.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <span style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)">Decision variables</span>
+              <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-tertiary)">Random search · 700 samples</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 28px">
+              <sc-for list="{{ ext7Vars }}" as="v" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button onClick="{{ v.onToggle }}" style="{{ v.cbStyle }}">{{ v.cbMark }}</button>
+                  <span style="flex:1;font-size:12.5px;color:var(--text)">{{ v.label }}</span>
+                  <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-tertiary)">{{ v.range }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <button onClick="{{ ext7Run }}" style="margin-top:18px;height:38px;padding:0 20px;border:none;border-radius:9px;background:var(--primary);color:var(--text-on-primary);cursor:pointer;font-family:var(--font-sans);font-size:13px;font-weight:700">{{ ext7RunLabel }}</button>
+          </div>
+
+          <sc-if value="{{ ext7HasResult }}">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:14px">Result</div>
+              <div style="display:grid;grid-template-columns:1.4fr .8fr .8fr 1fr;gap:10px;padding:0 4px 9px;border-bottom:1px solid var(--border)">
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)">Metric</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);text-align:right">Current</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);text-align:right">Optimized</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);text-align:right">Delta</span>
+              </div>
+              <sc-for list="{{ ext7Result }}" as="r" hint-placeholder-count="5">
+                <div style="display:grid;grid-template-columns:1.4fr .8fr .8fr 1fr;gap:10px;padding:9px 4px;border-bottom:1px solid var(--divider);align-items:baseline">
+                  <span style="font-size:12.5px;color:var(--text-secondary)">{{ r.label }}</span>
+                  <span style="font-family:var(--font-mono);font-size:13px;color:var(--text);text-align:right">{{ r.cur }}<span style="font-size:9px;color:var(--text-tertiary);margin-left:2px">{{ r.unit }}</span></span>
+                  <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text);text-align:right">{{ r.opt }}<span style="font-size:9px;color:var(--text-tertiary);margin-left:2px">{{ r.unit }}</span> <span style="color:var(--success-fg)">{{ r.flag }}</span></span>
+                  <span style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:{{ r.deltaColor }};text-align:right">{{ r.delta }}</span>
+                </div>
+              </sc-for>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px">
+                <sc-for list="{{ ext7Setpoints }}" as="s" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;background:var(--surface-sunken);border:1px solid var(--border)">
+                    <span style="font-size:11px;color:var(--text-tertiary)">{{ s.label }}</span>
+                    <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary)">{{ s.from }}</span>
+                    <span style="color:var(--primary);font-size:11px">→</span>
+                    <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--primary)">{{ s.to }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ ext7Applied }}">
+                <div style="margin:12px 0;padding:10px 13px;border-radius:10px;background:var(--success-soft);border:1px solid var(--success);font-size:12.5px;color:var(--success-fg)">✓ Optimized setpoints applied to the live engine.</div>
+              </sc-if>
+              <div style="display:flex;gap:10px;margin-top:14px">
+                <button onClick="{{ ext7Apply }}" style="height:36px;padding:0 16px;border:none;border-radius:8px;background:var(--primary);color:var(--text-on-primary);cursor:pointer;font-family:var(--font-sans);font-size:12.5px;font-weight:700">Apply optimized setpoints</button>
+                <button onClick="{{ ext7Save }}" style="height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font-family:var(--font-sans);font-size:12.5px;font-weight:600">Save as scenario →</button>
+                <button onClick="{{ ext7Reject }}" style="height:36px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-secondary);cursor:pointer;font-family:var(--font-sans);font-size:12.5px;font-weight:600">Reject</button>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ viewExt5 }}">
+        <section style="padding:24px 28px 48px;max-width:980px">
+          <div style="margin-bottom:16px">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-5 · Integrity</div>
+            <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Config validation</h1>
+          </div>
+
+          <div style="{{ ext5BannerStyle }}">
+            <span style="width:11px;height:11px;border-radius:999px;flex:0 0 auto;background:{{ ext5BannerDot }}"></span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13.5px;font-weight:700;color:{{ ext5BannerFg }}">{{ ext5BannerTitle }}</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px">{{ ext5BannerSub }}</div>
+            </div>
+            <button onClick="{{ ext5FixAll }}" style="flex:0 0 auto;height:32px;padding:0 14px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font-family:var(--font-sans);font-size:12px;font-weight:600">Auto-fix all</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ ext5Sections }}" as="s" hint-placeholder-count="5">
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+                <div style="display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid var(--divider);background:var(--surface-sunken)">
+                  <span style="width:8px;height:8px;border-radius:999px;background:{{ s.dot }}"></span>
+                  <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text)">{{ s.name }}</span>
+                  <span style="font-size:11px;color:var(--text-tertiary)">{{ s.count }}</span>
+                  <span style="margin-left:auto;font-size:11px;font-weight:700;color:{{ s.fg }}">{{ s.statusLabel }}</span>
+                </div>
+                <div style="padding:6px 18px 10px">
+                  <sc-for list="{{ s.checks }}" as="c" hint-placeholder-count="2">
+                    <div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--divider)">
+                      <span style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;flex:0 0 18px;margin-top:1px;background:color-mix(in srgb, {{ c.dot }} 16%, transparent);color:{{ c.fg }};font-size:11px;font-weight:700">{{ c.icon }}</span>
+                      <span style="flex:1;font-size:12.5px;color:var(--text-secondary);line-height:1.5">{{ c.text }}</span>
+                      <sc-if value="{{ c.hasFix }}">
+                        <button onClick="{{ c.onFix }}" style="flex:0 0 auto;height:26px;padding:0 11px;border:1px solid var(--primary);border-radius:7px;background:var(--primary-soft);color:var(--primary);cursor:pointer;font-family:var(--font-sans);font-size:11px;font-weight:700" title="{{ c.fix }}">Auto-fix</button>
+                      </sc-if>
+                      <sc-if value="{{ c.fixed }}">
+                        <span style="flex:0 0 auto;font-size:11px;font-weight:700;color:var(--success-fg)">✓ Fixed</span>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top:18px;display:flex;align-items:center;gap:14px">
+            <button onClick="{{ ext5Open }}" style="{{ ext5LoadStyle }}">Load model into engine →</button>
+            <span style="font-size:12px;color:var(--text-tertiary)"><b style="color:var(--error-fg)">{{ ext5Errs }}</b> errors · <b style="color:var(--warning-fg)">{{ ext5Warns }}</b> warnings remaining</span>
+          </div>
+        </section>
+      </sc-if>
+      <sc-if value="{{ viewExt6 }}">
+        <section style="padding:24px 28px 48px;max-width:1040px">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-6 · Ingestion</div>
+              <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Telemetry mapping</h1>
+            </div>
+            <span style="font-size:12px;color:var(--text-secondary)"><b style="color:var(--text)">{{ ext6Bound }}</b> / {{ ext6Total }} points bound</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:16px">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+              <div style="display:grid;grid-template-columns:70px 1.5fr 1fr 1.4fr 78px;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--surface-sunken)">
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)">Source</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)">External point</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)">Value</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)">Model target</span>
+                <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);text-align:right">State</span>
+              </div>
+              <sc-for list="{{ ext6Rows }}" as="r" hint-placeholder-count="6">
+                <div onClick="{{ r.onSelect }}" style="{{ r.rowStyle }}">
+                  <span style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:{{ r.srcColor }}">{{ r.src }}</span>
+                  <div style="min-width:0">
+                    <div style="font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.label }}</div>
+                    <div style="font-family:var(--font-mono);font-size:9.5px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.id }}</div>
+                  </div>
+                  <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text)">{{ r.val }}<span style="font-size:9px;color:var(--text-tertiary);font-weight:500;margin-left:2px">{{ r.unit }}</span></span>
+                  <span style="font-size:12px;font-weight:600;color:{{ r.targetColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.targetLabel }}</span>
+                  <span style="display:flex;align-items:center;justify-content:flex-end;gap:5px">
+                    <span style="width:6px;height:6px;border-radius:999px;background:{{ r.liveColor }};animation:hcBlink 1.5s ease-in-out infinite"></span>
+                    <span style="font-size:10px;color:var(--text-tertiary)">{{ r.liveLabel }}</span>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px">
+                <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:4px">Bind point</div>
+                <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:1px">{{ ext6SelLabel }}</div>
+                <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-tertiary);margin-bottom:14px">{{ ext6SelId }} · {{ ext6SelVal }}</div>
+                <sc-for list="{{ ext6Targets }}" as="t" hint-placeholder-count="6">
+                  <button onClick="{{ t.onClick }}" style="{{ t.style }}">
+                    <span style="text-align:left">
+                      <span style="display:block;font-size:12.5px;font-weight:600;color:var(--text)">{{ t.label }}</span>
+                      <span style="display:block;font-size:10.5px;color:var(--text-tertiary)">{{ t.comp }}</span>
+                    </span>
+                    <sc-if value="{{ t.active }}"><span style="color:var(--primary);font-size:14px;font-weight:700">✓</span></sc-if>
+                  </button>
+                </sc-for>
+              </div>
+
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px">
+                <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:12px">Model vs real</div>
+                <sc-for list="{{ ext6CompRows }}" as="c" hint-placeholder-count="4">
+                  <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 64px;gap:8px;padding:7px 0;border-bottom:1px solid var(--divider);align-items:baseline">
+                    <span style="font-size:11.5px;color:var(--text-secondary)">{{ c.label }}</span>
+                    <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text);text-align:right">{{ c.real }}</span>
+                    <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-tertiary);text-align:right">{{ c.model }}</span>
+                    <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:{{ c.driftColor }};text-align:right">{{ c.drift }}</span>
+                  </div>
+                </sc-for>
+                <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--text-tertiary)"><span>real</span><span>model · drift</span></div>
+                <button onClick="{{ ext6Apply }}" style="margin-top:14px;width:100%;height:34px;border:none;border-radius:8px;background:var(--primary);color:var(--text-on-primary);cursor:pointer;font-family:var(--font-sans);font-size:12.5px;font-weight:700">Sync bindings to engine →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+      <sc-if value="{{ viewEngine }}">
+        <div style="display:flex;flex-direction:column;height:100%">
+          <div style="flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)">
+            <div style="flex:1;min-width:0">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">Engine · Phases 1→6</div>
+              <div style="font-size:15px;font-weight:700;color:var(--text);margin-top:2px">3-panel Digital Twin Sandbox</div>
+            </div>
+            <a href="{{ engineSrc }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);text-decoration:none;font-family:var(--font-sans);font-size:12px;font-weight:600">Open full screen ↗</a>
+          </div>
+          <iframe src="{{ engineSrc }}" title="3-panel Digital Twin Sandbox" style="flex:1;width:100%;border:none;background:var(--bg)"></iframe>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ viewExt8 }}">
+        <section style="padding:24px 28px 48px;max-width:1060px">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary)">EXT-8 · Reporting</div>
+              <h1 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:8px 0 0">Export report</h1>
+            </div>
+            <button onClick="{{ ext8Print }}" style="height:38px;padding:0 18px;border:none;border-radius:9px;background:var(--primary);color:var(--text-on-primary);cursor:pointer;font-family:var(--font-sans);font-size:13px;font-weight:700">Export PDF · {{ ext8Count }} sections</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:300px 1fr;gap:18px">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px">
+                <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:12px">Include sections</div>
+                <sc-for list="{{ ext8Items }}" as="i" hint-placeholder-count="6">
+                  <div style="display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--divider)">
+                    <button onClick="{{ i.onToggle }}" style="{{ i.cbStyle }}">{{ i.cbMark }}</button>
+                    <span style="flex:1;min-width:0">
+                      <span style="display:block;font-size:12.5px;font-weight:600;color:var(--text)">{{ i.label }}</span>
+                      <span style="display:block;font-size:10.5px;color:var(--text-tertiary);line-height:1.4">{{ i.desc }}</span>
+                    </span>
+                  </div>
+                </sc-for>
+                <div style="display:flex;align-items:center;gap:11px;padding:11px 0 2px">
+                  <button onClick="{{ ext8ToggleWm }}" style="{{ ext8WmStyle }}">{{ ext8WmMark }}</button>
+                  <span style="font-size:12.5px;font-weight:600;color:var(--text)">Draft watermark</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:var(--surface-sunken);border:1px solid var(--border);border-radius:16px;padding:22px;display:flex;justify-content:center">
+              <div style="position:relative;width:100%;max-width:520px;background:#fff;border-radius:6px;box-shadow:0 8px 30px rgba(2,3,4,.4);padding:34px 36px;overflow:hidden">
+                <sc-if value="{{ ext8IncWm }}">
+                  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="font-family:var(--font-display);font-size:64px;font-weight:800;color:rgba(212,33,40,.07);transform:rotate(-28deg);letter-spacing:.05em">DRAFT</span></div>
+                </sc-if>
+                <div style="position:relative">
+                  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #111827;padding-bottom:12px;margin-bottom:16px">
+                    <div>
+                      <div style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:999px;background:#d42128"></span><span style="font-family:var(--font-display);font-size:15px;font-weight:800;color:#111827">Red Dot AI</span></div>
+                      <div style="font-size:10px;color:#6b7280;margin-top:3px">Hybrid Cooling Digital Twin · SLA report</div>
+                    </div>
+                    <div style="text-align:right;font-family:var(--font-mono);font-size:9px;color:#6b7280">SIN-DC-04<br/>2026-06-16 16:42</div>
+                  </div>
+
+                  <sc-if value="{{ ext8IncKpi }}">
+                    <div style="margin-bottom:16px">
+                      <div style="font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px">Energy overview</div>
+                      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                        <sc-for list="{{ ext8Kpi }}" as="k" hint-placeholder-count="4">
+                          <div style="border:1px solid #e5e7eb;border-radius:8px;padding:8px 9px">
+                            <div style="font-size:7.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9ca3af">{{ k.label }}</div>
+                            <div style="font-family:var(--font-mono);font-size:15px;font-weight:700;color:#111827;margin-top:3px">{{ k.value }}<span style="font-size:8px;color:#9ca3af;margin-left:1px">{{ k.unit }}</span></div>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ ext8IncScen }}">
+                    <div style="margin-bottom:14px">
+                      <div style="font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px">Scenario comparison</div>
+                      <div style="font-size:10px;color:#374151;line-height:1.5">Baseline_v1 → LiqCov88_AllRacks: <b>T_max −3.2°C</b>, PUE −0.04, pump +210 W. Recommended for peak-load windows.</div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ ext8IncRca }}">
+                    <div style="margin-bottom:14px;padding:9px 11px;border-left:2px solid #d42128;background:#fef2f2;border-radius:0 6px 6px 0">
+                      <div style="font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b91c1c;margin-bottom:3px">RCA · PLATE_OVERTEMP R2</div>
+                      <div style="font-size:9.5px;color:#374151;line-height:1.5">Pump 80→60% + V2 70→45% cut CP-R2 flow 57% → capacity 380→198 W → T_plate 63.4°C. Resolved by restoring V2.</div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ ext8IncConf }}">
+                    <div style="margin-bottom:14px">
+                      <div style="font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9ca3af;margin-bottom:5px">Model confidence · 72% overall</div>
+                      <div style="height:6px;border-radius:999px;background:#f3f4f6;overflow:hidden"><div style="width:72%;height:100%;background:#d97706;border-radius:999px"></div></div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ ext8IncTl }}">
+                    <div style="margin-bottom:14px;font-size:9.5px;color:#6b7280;line-height:1.5"><b style="color:#374151">Timeline ·</b> 10 events over 30 min · 1 alarm · 1 solver fallback (recovered).</div>
+                  </sc-if>
+
+                  <sc-if value="{{ ext8IncOpt }}">
+                    <div style="font-size:9.5px;color:#6b7280;line-height:1.5"><b style="color:#374151">Optimization ·</b> pump 55→63%, CRAC 23→21°C → PUE −0.05, T_plate within limit.</div>
+                  </sc-if>
+
+                  <div style="margin-top:18px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:7.5px;color:#9ca3af;line-height:1.5">Approximation for trend analysis &amp; control validation — not a full CFD verification result. © Red Dot Analytics Pte. Ltd.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:860}}">
+class Component extends DCLogic {
+  CP = 4180;
+  RHO = 992.2;
+  RACK_NOMINAL_W = 40000;
+  PLATE_R_TH = 0.0006;
+  LIMITS = { server_air_inlet_max_c: 32.0, cold_plate_max_c: 65.0, coolant_supply_max_c: 35.0, coolant_return_max_c: 45.0 };
+  RACKS = (() => { const a = []; for (let row = 0; row < 2; row++) for (let gx = 0; gx < 4; gx++) a.push({ id: `${row === 0 ? "A" : "B"}-${String(gx + 1).padStart(2, "0")}`, row, gx, servers: 8 }); return a; })();
+  RAMP = [[16,[44,60,150]],[21,[30,140,210]],[25,[42,190,175]],[29,[120,200,90]],[32,[240,195,60]],[36,[239,120,58]],[42,[212,33,40]]];
+
+  SCENARIOS = [
+    { id: "s1", name: "Baseline_v1",        created: "06-16 09:00", p: { pump: 0.60, crac: 22, cov: 0.75 } },
+    { id: "s2", name: "Pump80_CRAC22",      created: "06-16 10:15", p: { pump: 0.80, crac: 22, cov: 0.75 } },
+    { id: "s3", name: "Pump60_CRAC24",      created: "06-16 11:02", p: { pump: 0.60, crac: 24, cov: 0.75 } },
+    { id: "s4", name: "LiqCov88_AllRacks",  created: "06-16 13:40", p: { pump: 0.78, crac: 20, cov: 0.88 } },
+    { id: "s5", name: "LiqCov70_AllRacks",  created: "06-16 14:10", p: { pump: 0.70, crac: 22, cov: 0.70 }, archived: true },
+    { id: "s6", name: "HighLoad_StressTest",created: "06-16 15:33", p: { pump: 0.62, crac: 24, cov: 0.70, loadScale: 1.55 } },
+  ];
+
+  state = {
+    view: "home",
+    selected: ["s1", "s4"],
+    compare: false,
+    tPos: 1110, tPlaying: false, tSpeed: 5, tlFilter: "all",
+    rcaVariant: "chain",
+    optMode: "suggest",
+    optObj: { pue: true, tmax: true, pump: true, liq: true },
+    optWeights: { pue: 0.40, tmax: 0.25, pump: 0.20, liq: 0.15 },
+    optCons: { plate: true, air: true, cdu: true, pump: true },
+    optVars: { pump: true, valve: true, crac: true, cov: false },
+    optResult: null, optRunning: false, optApplied: false,
+    savedScenarios: [],
+    cfgFixed: {},
+    mapBindings: { "ext.dcim.crac01.supply": "crac.setpoint", "ext.cdu.p1.rpm_pct": "pump.p1.rpm", "ext.cdu.p1.flow_lpm": "cdu.flow", "ext.bms.facility.water_c": null, "ext.dcim.rackB03.inlet_c": "air.rackB03.inlet", "ext.cdu.return_c": "cdu.return" },
+    mapSel: "ext.bms.facility.water_c",
+    rptInc: { kpi: true, scenarios: true, timeline: true, rca: true, confidence: true, optimize: true, watermark: true },
+  };
+
+  // ---- engine ----
+  tempColor(c) {
+    const R = this.RAMP, rgb = (a) => `rgb(${a[0]},${a[1]},${a[2]})`;
+    if (c <= R[0][0]) return rgb(R[0][1]);
+    if (c >= R[R.length - 1][0]) return rgb(R[R.length - 1][1]);
+    for (let i = 0; i < R.length - 1; i++) { const [a, ca] = R[i], [b, cb] = R[i + 1]; if (c >= a && c <= b) { const t = (c - a) / (b - a); return rgb([Math.round(ca[0] + (cb[0] - ca[0]) * t), Math.round(ca[1] + (cb[1] - ca[1]) * t), Math.round(ca[2] + (cb[2] - ca[2]) * t)]); } }
+    return rgb(R[R.length - 1][1]);
+  }
+  defaultControl() {
+    const loads = {}, coverage = {}, valves = {};
+    this.RACKS.forEach((r, i) => { loads[r.id] = (r.row === 1 && r.gx === 2) ? 0.92 : 0.5 + (i % 3) * 0.06; coverage[r.id] = (r.row === 1 && r.gx === 2) ? 0.55 : 0.8; valves[r.id] = 1.0; });
+    return { loads, coverage, valves, pump: 0.8, cracSetpoint: 22.0, cduSupply: 18.0 };
+  }
+  buildControl(p) {
+    const c = this.defaultControl();
+    if (p.pump != null) c.pump = p.pump;
+    if (p.crac != null) c.cracSetpoint = p.crac;
+    if (p.cduSupply != null) c.cduSupply = p.cduSupply;
+    const ls = p.loadScale ?? 1;
+    this.RACKS.forEach((r) => {
+      let base = c.loads[r.id];
+      if (r.row === 1 && r.gx === 2) base = 0.80;            // soften the demo hotspot for scenario sweeps
+      c.loads[r.id] = Math.min(1, base * ls);
+      if (p.cov != null) c.coverage[r.id] = p.cov;           // uniform coverage target
+    });
+    if (p.valves) c.valves = { ...c.valves, ...p.valves };
+    return c;
+  }
+  solve(control) {
+    const rackOut = {}; let IT = 0, Qliq = 0, Qair = 0, mdotTotal = 0, retNumer = 0;
+    const baseFlowPerRack = 0.8; let valveSum = 0;
+    this.RACKS.forEach((r) => {
+      const P = (control.loads[r.id] ?? 0.5) * this.RACK_NOMINAL_W;
+      const vOpen = control.valves ? (control.valves[r.id] ?? 1) : 1; valveSum += vOpen;
+      const mdot = Math.max(0.02, baseFlowPerRack * control.pump * vOpen);
+      const tempHead = Math.max(0, this.LIMITS.cold_plate_max_c - control.cduSupply);
+      const capacity = mdot * this.CP * tempHead * 0.45;
+      const qTarget = P * (control.coverage[r.id] ?? 0.8);
+      const qLiq = Math.min(qTarget, capacity);
+      const qAir = P - qLiq;
+      const tReturn = control.cduSupply + (mdot > 0 ? qLiq / (mdot * this.CP) : 0);
+      const tPlate = tReturn + qLiq * this.PLATE_R_TH;
+      rackOut[r.id] = { P, mdot, qLiq, qAir, tReturn, tPlate, valve: vOpen, coverageActual: P > 0 ? qLiq / P : 0, capacity, qTarget };
+      IT += P; Qliq += qLiq; Qair += qAir; mdotTotal += mdot; retNumer += tReturn * mdot;
+    });
+    const cduReturn = mdotTotal > 0 ? retNumer / mdotTotal : control.cduSupply;
+    const cduDeltaT = cduReturn - control.cduSupply;
+    const airInlet = {}; let airMax = -Infinity, plateMax = -Infinity;
+    this.RACKS.forEach((r) => {
+      let rise = rackOut[r.id].qAir / 2100;
+      this.RACKS.forEach((o) => { if (o.id === r.id) return; const d = Math.hypot(r.gx - o.gx, (r.row - o.row) * 1.6); rise += (rackOut[o.id].qAir / 2100) * Math.exp(-d * 0.9) * 0.28; });
+      const t = control.cracSetpoint + rise; airInlet[r.id] = t; airMax = Math.max(airMax, t); plateMax = Math.max(plateMax, rackOut[r.id].tPlate);
+    });
+    const COP_air = 3.5, COP_cdu = 6.0;
+    const valveAvg = valveSum / this.RACKS.length;
+    const pumpPower = 1500 * Math.pow(control.pump, 3) * Math.max(0.15, valveAvg);
+    const cracFan = 3000 * (0.5 + 0.5 * Math.min(1, Qair / 120000));
+    const rejection = Qair / COP_air + Qliq / COP_cdu;
+    const PUE = (IT + pumpPower + cracFan + rejection) / Math.max(1, IT);
+    const WUE = 0.8 + cduDeltaT * 0.012;
+    const coolingMargin = Math.min(this.LIMITS.cold_plate_max_c - plateMax, this.LIMITS.server_air_inlet_max_c - airMax);
+    const pumpEff = pumpPower > 0 ? Qliq / pumpPower : 0;
+    const alarms = [];
+    this.RACKS.forEach((r) => {
+      if (rackOut[r.id].tPlate > this.LIMITS.cold_plate_max_c) alarms.push({ sev: "error", code: "PLATE_OVERTEMP", rack: r.id, msg: `${r.id} cold plate ${rackOut[r.id].tPlate.toFixed(1)}°C > ${this.LIMITS.cold_plate_max_c}°C` });
+      if (airInlet[r.id] > this.LIMITS.server_air_inlet_max_c) alarms.push({ sev: "error", code: "AIR_INLET_HIGH", rack: r.id, msg: `${r.id} air inlet ${airInlet[r.id].toFixed(1)}°C > ${this.LIMITS.server_air_inlet_max_c}°C` });
+    });
+    if (cduReturn > this.LIMITS.coolant_return_max_c) alarms.push({ sev: "warn", code: "CDU_RETURN_HIGH", msg: `CDU return ${cduReturn.toFixed(1)}°C approaching limit` });
+    if (coolingMargin < 4 && alarms.length === 0) alarms.push({ sev: "warn", code: "MARGIN_LOW", msg: `Cooling margin ${coolingMargin.toFixed(1)} K — thinning` });
+    return { rackOut, airInlet, airMax, plateMax, metrics: { pue: PUE, wue: WUE, itPower: IT, pumpPower, cracFan, liquidFraction: Qliq / Math.max(1, IT), airResidualFraction: Qair / Math.max(1, IT), coolingMargin, pumpEff, cduDeltaT, cduSupply: control.cduSupply, cduReturn, qLiquid: Qliq, qAir: Qair, plateMax, airMax, tMinAir: control.cracSetpoint, tMaxAir: airMax }, alarms };
+  }
+  sampleAir(state, control, gx, gy, gz) {
+    let rise = 0;
+    this.RACKS.forEach((r) => { const rgx = r.gx, rgy = r.row * 1.3 + 0.15; const d = Math.hypot(gx - rgx, gy - rgy); rise += (state.rackOut[r.id].qAir / 2100) * Math.exp(-d * 1.1) * (1.0 - gz * 0.35); });
+    return control.cracSetpoint + rise;
+  }
+  makeHeatStrip(control) {
+    const st = this.solve(control); const cols = 16, rows = 2, cw = 15, ch = 13, g = 2;
+    const cells = [];
+    for (let ry = 0; ry < rows; ry++) for (let cx = 0; cx < cols; cx++) {
+      const gx = (cx / (cols - 1)) * 3.0; const gy = ry * 1.3 + 0.15;
+      const t = this.sampleAir(st, control, gx, gy, 0.45);
+      cells.push(React.createElement("rect", { key: ry + "-" + cx, x: cx * (cw + g), y: ry * (ch + g), width: cw, height: ch, rx: 2, fill: this.tempColor(t) }));
+    }
+    const W = cols * (cw + g) - g, H = rows * (ch + g) - g;
+    return React.createElement("svg", { width: "100%", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", style: { display: "block" } }, cells);
+  }
+  scMetrics(s) {
+    const c = this.buildControl(s.p); const st = this.solve(c); const m = st.metrics;
+    const err = st.alarms.some((a) => a.sev === "error");
+    const sev = err ? "alert" : (m.coolingMargin < 6 ? "review" : "optimal");
+    return { c, st, m, sev, err };
+  }
+
+  // ---- nav / shell ----
+  setView(v) { this.setState({ view: v, compare: false }); }
+  icons() {
+    const E = React.createElement;
+    const wrap = (children) => E("svg", { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" }, children);
+    return {
+      home: wrap([E("rect", { key: 1, x: 2, y: 2, width: 5, height: 5, rx: 1 }), E("rect", { key: 2, x: 9, y: 2, width: 5, height: 5, rx: 1 }), E("rect", { key: 3, x: 2, y: 9, width: 5, height: 5, rx: 1 }), E("rect", { key: 4, x: 9, y: 9, width: 5, height: 5, rx: 1 })]),
+      ext1: wrap([E("rect", { key: 1, x: 2, y: 3, width: 7, height: 10, rx: 1 }), E("rect", { key: 2, x: 8, y: 5, width: 6, height: 8, rx: 1, fill: "var(--surface)" })]),
+      ext2: wrap([E("line", { key: 1, x1: 2, y1: 8, x2: 14, y2: 8 }), E("circle", { key: 2, cx: 5, cy: 8, r: 1.6, fill: "currentColor" }), E("circle", { key: 3, cx: 10.5, cy: 8, r: 1.6, fill: "currentColor" })]),
+      ext3: wrap([E("path", { key: 1, d: "M8 2.5 14 13 H2 Z" }), E("line", { key: 2, x1: 8, y1: 6.5, x2: 8, y2: 9.5 }), E("circle", { key: 3, cx: 8, cy: 11.2, r: 0.6, fill: "currentColor" })]),
+      ext4: wrap([E("circle", { key: 1, cx: 8, cy: 8, r: 6 }), E("path", { key: 2, d: "M8 2 a6 6 0 0 1 0 12 Z", fill: "currentColor", stroke: "none" })]),
+      ext5: wrap([E("line", { key: 1, x1: 2, y1: 4.5, x2: 14, y2: 4.5 }), E("line", { key: 2, x1: 2, y1: 8, x2: 14, y2: 8 }), E("line", { key: 3, x1: 2, y1: 11.5, x2: 14, y2: 11.5 }), E("circle", { key: 4, cx: 11, cy: 4.5, r: 1.6, fill: "var(--surface)" }), E("circle", { key: 5, cx: 5, cy: 8, r: 1.6, fill: "var(--surface)" }), E("circle", { key: 6, cx: 10, cy: 11.5, r: 1.6, fill: "var(--surface)" })]),
+      ext6: wrap([E("path", { key: 1, d: "M3 5 H12 l-2 -2 M13 11 H4 l2 2" })]),
+      ext7: wrap([E("path", { key: 1, d: "M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4 Z" })]),
+      ext8: wrap([E("path", { key: 1, d: "M8 2.5 V10 M5 7 l3 3 3 -3" }), E("path", { key: 2, d: "M3 12.5 H13" })]),
+      engine: wrap([E("rect", { key: 1, x: 2.5, y: 5, width: 11, height: 8, rx: 1.5 }), E("path", { key: 2, d: "M5.5 5 V3 H10.5 V5" }), E("line", { key: 3, x1: 5.5, y1: 8.5, x2: 5.5, y2: 9.5 }), E("line", { key: 4, x1: 8, y1: 8.5, x2: 8, y2: 9.5 }), E("line", { key: 5, x1: 10.5, y1: 8.5, x2: 10.5, y2: 9.5 })]),
+    };
+  }
+  shellVals() {
+    const v = this.state.view;
+    const ic = this.icons();
+    const live = this.solve(this.defaultControl()).metrics;
+    const items = [
+      { key: "home", label: "Overview", tag: "", icon: ic.home },
+      { key: "ext1", label: "Scenarios", tag: "EXT-1", icon: ic.ext1 },
+      { key: "ext2", label: "Timeline", tag: "EXT-2", icon: ic.ext2 },
+      { key: "ext3", label: "RCA", tag: "EXT-3", icon: ic.ext3 },
+      { key: "ext4", label: "Confidence", tag: "EXT-4", icon: ic.ext4 },
+      { key: "ext5", label: "Config", tag: "EXT-5", icon: ic.ext5 },
+      { key: "ext6", label: "Telemetry", tag: "EXT-6", icon: ic.ext6 },
+      { key: "ext7", label: "Optimize", tag: "EXT-7", icon: ic.ext7 },
+      { key: "ext8", label: "Export", tag: "EXT-8", icon: ic.ext8 },
+      { key: "engine", label: "3-panel sandbox", tag: "ENGINE", icon: ic.engine, divider: true },
+    ];
+    const navItems = items.map((it) => {
+      const on = v === it.key;
+      return { ...it, onClick: () => this.setView(it.key),
+        style: { display: "flex", alignItems: "center", gap: "10px", width: "100%", height: "34px", padding: "0 10px", border: "none", borderRadius: "8px", cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: "12.5px", fontWeight: on ? 700 : 500, background: on ? "var(--primary-soft-12)" : "transparent", color: on ? "var(--primary)" : "var(--text-secondary)", transition: "background .15s, color .15s", marginTop: it.divider ? "12px" : "0", paddingTop: it.divider ? "12px" : "0", height: it.divider ? "46px" : "34px", borderTop: it.divider ? "1px solid var(--divider)" : "none", borderRadius: it.divider ? "0 0 8px 8px" : "8px" } };
+    });
+    const flags = {}; items.forEach((it) => { flags["view" + it.key.charAt(0).toUpperCase() + it.key.slice(1)] = v === it.key; });
+    return { navItems, headLivePue: live.pue.toFixed(2), ...flags };
+  }
+  homeVals() {
+    const m = this.solve(this.defaultControl()).metrics;
+    const ic = this.icons();
+    const alarms = this.solve(this.defaultControl()).alarms.length;
+    const homeStats = [
+      { label: "Live PUE", value: m.pue.toFixed(2), unit: "ratio" },
+      { label: "IT power", value: (m.itPower / 1000).toFixed(1), unit: "kW" },
+      { label: "Max air inlet", value: m.tMaxAir.toFixed(1), unit: "°C" },
+      { label: "Liquid fraction", value: Math.round(m.liquidFraction * 100), unit: "%" },
+      { label: "Cooling margin", value: m.coolingMargin.toFixed(1), unit: "K" },
+    ];
+    const defs = [
+      { tag: "EXT-1", title: "Scenario & what-if", desc: "Save, load and compare cooling strategies side by side with delta analysis.", key: "ext1", icon: ic.ext1 },
+      { tag: "EXT-2", title: "Event timeline & replay", desc: "Control changes, alarms and solver fallbacks on a scrubable timeline.", key: "ext2", icon: ic.ext2 },
+      { tag: "EXT-3", title: "Root-cause analysis", desc: "Automatic causal chain and recommendations behind every alarm.", key: "ext3", icon: ic.ext3 },
+      { tag: "EXT-4", title: "Model confidence", desc: "Per sub-model confidence so results are never mistaken for full CFD.", key: "ext4", icon: ic.ext4 },
+      { tag: "EXT-5", title: "Config validation", desc: "Integrity-check any uploaded datacenter JSON before it loads.", key: "ext5", icon: ic.ext5 },
+      { tag: "EXT-6", title: "Telemetry mapping", desc: "Bind real DCIM / BMS / CDU points to model components.", key: "ext6", icon: ic.ext6 },
+      { tag: "EXT-7", title: "Optimization", desc: "Search pump, valve and CRAC setpoints against objectives + constraints.", key: "ext7", icon: ic.ext7 },
+      { tag: "EXT-8", title: "Export report", desc: "One-click PUE / alarm / RCA snapshot for demos and SLA reviews.", key: "ext8", icon: ic.ext8 },
+    ];
+    const extCards = defs.map((d) => ({ ...d, onClick: () => this.setView(d.key) }));
+    return { homeStats, extCards };
+  }
+  sevStyle(sev, archived) {
+    const map = { optimal: ["var(--success)", "var(--success-fg)", "var(--success-soft)"], review: ["var(--warning)", "var(--warning-fg)", "var(--warning-soft)"], alert: ["var(--error)", "var(--error-fg)", "var(--error-soft)"], archived: ["var(--info)", "var(--info-fg)", "var(--info-soft)"] };
+    const k = archived ? "archived" : sev;
+    const [dot, fg, soft] = map[k];
+    const label = { optimal: "Optimal", review: "Review", alert: "Alert", archived: "Archived" }[k];
+    return { dot, badge: { display: "inline-flex", alignItems: "center", gap: "5px", height: "21px", padding: "0 9px", borderRadius: "999px", background: soft, color: fg, fontFamily: "var(--font-sans)", fontSize: "10.5px", fontWeight: 700 }, label };
+  }
+  ext1Vals() {
+    const sel = this.state.selected;
+    const rows = this.allScenarios().map((s) => {
+      const mm = this.scMetrics(s); const ss = this.sevStyle(mm.sev, s.archived);
+      const checked = sel.includes(s.id);
+      return { id: s.id, name: s.name, created: s.created,
+        pue: mm.m.pue.toFixed(2), tmax: mm.m.tMaxAir.toFixed(1),
+        tmaxColor: mm.m.tMaxAir > 32 ? "var(--error-fg)" : mm.m.tMaxAir > 30 ? "var(--warning-fg)" : "var(--text)",
+        dot: ss.dot, sevLabel: ss.label, badgeStyle: ss.badge,
+        checkMark: checked ? "✓" : "",
+        checkStyle: { width: "20px", height: "20px", borderRadius: "6px", border: `1.5px solid ${checked ? "var(--primary)" : "var(--border-strong)"}`, background: checked ? "var(--primary)" : "transparent", color: "var(--text-on-primary)", cursor: "pointer", fontSize: "12px", fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
+        toggle: () => { const set = new Set(sel); if (set.has(s.id)) set.delete(s.id); else set.add(s.id); this.setState({ selected: [...set] }); } };
+    });
+    const can = sel.length === 2;
+    const out = { ext1List: !this.state.compare, ext1Compare: this.state.compare, ext1Rows: rows,
+      ext1SelText: `${sel.length} selected`,
+      ext1StartCompare: () => { if (can) this.setState({ compare: true }); },
+      ext1Back: () => this.setState({ compare: false }),
+      ext1CompareBtnStyle: { height: "34px", padding: "0 16px", borderRadius: "8px", border: "none", cursor: can ? "pointer" : "not-allowed", fontFamily: "var(--font-sans)", fontSize: "12.5px", fontWeight: 700, background: can ? "var(--primary)" : "var(--surface-sunken)", color: can ? "var(--text-on-primary)" : "var(--text-disabled)" } };
+
+    if (this.state.compare && can) {
+      const A = this.allScenarios().find((s) => s.id === sel[0]); const B = this.allScenarios().find((s) => s.id === sel[1]);
+      const ma = this.scMetrics(A), mb = this.scMetrics(B);
+      const col = (s, mm) => {
+        const better = {};
+        const kpis = [
+          { label: "PUE", value: mm.m.pue.toFixed(2), unit: "", raw: mm.m.pue },
+          { label: "CDU ΔT", value: mm.m.cduDeltaT.toFixed(1), unit: "K", raw: mm.m.cduDeltaT },
+          { label: "Pump W", value: Math.round(mm.m.pumpPower), unit: "W", raw: mm.m.pumpPower },
+          { label: "T_max", value: mm.m.tMaxAir.toFixed(1), unit: "°C", raw: mm.m.tMaxAir },
+          { label: "q_liquid", value: Math.round(mm.m.liquidFraction * 100), unit: "%", raw: mm.m.liquidFraction },
+        ].map((k) => ({ ...k, color: "var(--text)" }));
+        return { name: s.name, dot: this.sevStyle(mm.sev, s.archived).dot,
+          pump: Math.round(s.p.pump * 100) + "%", crac: s.p.crac + "°C", cov: Math.round(s.p.cov * 100) + "%",
+          heat: this.makeHeatStrip(mm.c), tmax: mm.m.tMaxAir.toFixed(1),
+          tmaxFlag: mm.m.tMaxAir > 32 ? "  ⚠ over limit" : "", kpis };
+      };
+      const dArrow = (d, lowerBetter) => { const good = lowerBetter ? d < 0 : d > 0; return { color: Math.abs(d) < 1e-6 ? "var(--text-secondary)" : good ? "var(--success-fg)" : "var(--error-fg)" }; };
+      const dp = mb.m.pue - ma.m.pue, dt = mb.m.tMaxAir - ma.m.tMaxAir, dpw = mb.m.pumpPower - ma.m.pumpPower, dcdu = mb.m.cduDeltaT - ma.m.cduDeltaT, dliq = (mb.m.liquidFraction - ma.m.liquidFraction) * 100;
+      const cmpDeltas = [
+        { label: "PUE", delta: (dp <= 0 ? "▼ " : "▲ ") + Math.abs(dp).toFixed(2), detail: ma.m.pue.toFixed(2) + " → " + mb.m.pue.toFixed(2), color: dArrow(dp, true).color },
+        { label: "T_max (air)", delta: (dt <= 0 ? "▼ " : "▲ ") + Math.abs(dt).toFixed(1) + "°C", detail: ma.m.tMaxAir.toFixed(1) + " → " + mb.m.tMaxAir.toFixed(1), color: dArrow(dt, true).color },
+        { label: "Pump power", delta: (dpw <= 0 ? "▼ " : "▲ ") + Math.abs(Math.round(dpw)) + " W", detail: Math.round(ma.m.pumpPower) + " → " + Math.round(mb.m.pumpPower), color: dArrow(dpw, true).color },
+        { label: "CDU ΔT", delta: (dcdu <= 0 ? "▼ " : "▲ ") + Math.abs(dcdu).toFixed(1) + " K", detail: ma.m.cduDeltaT.toFixed(1) + " → " + mb.m.cduDeltaT.toFixed(1), color: "var(--text-secondary)" },
+        { label: "q_liquid", delta: (dliq >= 0 ? "▲ " : "▼ ") + Math.abs(dliq).toFixed(0) + "%", detail: Math.round(ma.m.liquidFraction * 100) + " → " + Math.round(mb.m.liquidFraction * 100) + "%", color: dArrow(dliq, false).color },
+      ];
+      const insight = dt < -0.3
+        ? `${B.name} holds ${Math.abs(dt).toFixed(1)}°C more thermal margin for ${dpw > 0 ? "+" + Math.round(dpw) + " W pump cost" : "less pump power"}. ${dp <= 0 ? "PUE improves too — recommended for peak load." : "Weigh the PUE trade-off before adopting."}`
+        : `${A.name} already runs cooler. ${B.name} adds ${dpw > 0 ? Math.round(dpw) + " W pump power" : "no pump saving"} without a thermal win — keep the baseline.`;
+      out.cmpTitle = `${A.name}  vs  ${B.name}`;
+      out.cmpCols = [col(A, ma), col(B, mb)];
+      out.cmpDeltas = cmpDeltas;
+      out.cmpInsight = insight;
+    }
+    return out;
+  }
+
+  renderVals() {
+    return Object.assign({}, this.shellVals(), this.homeVals(), this.ext1Vals(), this.ext2Vals(), this.ext4Vals(), this.ext3Vals(), this.ext7Vals(), this.ext5Vals(), this.ext6Vals(), this.ext8Vals(), { engineSrc: (typeof window !== "undefined" && window.__resources && window.__resources.engineSandbox) || "sandbox/index.html" }/*MOREVALS*/);
+  }
+  // ---- shared small style helpers ----
+  chipStyle(active) { return { height: "28px", padding: "0 12px", borderRadius: "7px", border: `1px solid ${active ? "var(--primary)" : "var(--border)"}`, background: active ? "var(--primary-soft-12)" : "var(--surface)", color: active ? "var(--primary)" : "var(--text-secondary)", fontFamily: "var(--font-sans)", fontSize: "12px", fontWeight: active ? 700 : 600, cursor: "pointer" }; }
+  scrubFill(v, min, max) { const pct = ((v - min) / (max - min)) * 100; return { width: "100%", height: "6px", borderRadius: "999px", background: `linear-gradient(90deg, var(--primary) ${pct}%, var(--surface-sunken) ${pct}%)` }; }
+  fmtClock(sec) { sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60), s = sec % 60; return `00:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; }
+
+  // ---- EXT-2 timeline ----
+  TL_SERIES = {
+    tPlate: [[0,55],[180,54.5],[300,55],[540,56],[570,58],[630,61],[720,63.4],[780,62],[900,60],[990,57.2],[1080,57],[1800,56.5]],
+    cduDt: [[0,8],[180,8.1],[300,8.6],[360,10.2],[540,10],[720,9.5],[900,9],[1080,8.8],[1800,8.6]],
+    pump: [[0,80],[179,80],[180,60],[1800,60]],
+  };
+  tlSample(key, t) { const s = this.TL_SERIES[key]; if (t <= s[0][0]) return s[0][1]; for (let i = 0; i < s.length - 1; i++) { const [a, va] = s[i], [b, vb] = s[i + 1]; if (t >= a && t <= b) return va + (vb - va) * (t - a) / (b - a || 1); } return s[s.length - 1][1]; }
+  tlEvents() {
+    const meta = { start: ["Start", "var(--success)"], control: ["Control", "var(--info)"], metric: ["Metric", "var(--warning)"], alarm: ["Alarm", "var(--error)"], rca: ["RCA", "var(--red-dot)"], resolved: ["Resolved", "var(--success)"], fallback: ["Fallback", "var(--red-dot)"], recovered: ["Recovered", "var(--success)"] };
+    const raw = [
+      { t: 0, type: "start", title: "Scenario Baseline_v1 loaded · step 0" },
+      { t: 180, type: "control", title: "Pump RPM changed 80% → 60% (user)" },
+      { t: 360, type: "metric", title: "CDU ΔT crossed 10 K threshold · 10.2 K" },
+      { t: 540, type: "control", title: "V2 valve opening 70% → 45% (user)" },
+      { t: 720, type: "alarm", title: "R2 / CP-R2 · T_plate 63.4°C > limit 60°C" },
+      { t: 750, type: "rca", title: "Auto-RCA triggered for the 00:12:00 alarm" },
+      { t: 900, type: "control", title: "V2 valve restored 45% → 70% (user)" },
+      { t: 990, type: "resolved", title: "R2 / CP-R2 T_plate back to 57.2°C < 60°C" },
+      { t: 1080, type: "fallback", title: "Hydraulic solver fallback · step 36 (res 2.1e-3)" },
+      { t: 1110, type: "recovered", title: "Hydraulic solver converged again · step 37" },
+    ];
+    return raw.map((e) => ({ ...e, tLabel: this.fmtClock(e.t), typeLabel: meta[e.type][0], dotColor: meta[e.type][1] }));
+  }
+  tlTogglePlay() {
+    if (this.state.tPlaying) { clearInterval(this._tlInt); this._tlInt = null; this.setState({ tPlaying: false }); return; }
+    this.setState({ tPlaying: true });
+    this._tlInt = setInterval(() => { this.setState((s) => { let np = s.tPos + 18 * s.tSpeed; if (np >= 1800) { clearInterval(this._tlInt); this._tlInt = null; return { tPos: 1800, tPlaying: false }; } return { tPos: np }; }); }, 220);
+  }
+  componentWillUnmount() { if (this._tlInt) clearInterval(this._tlInt); }
+  makeTimelineStrip(pos) {
+    const E = React.createElement;
+    const W = 760, padL = 104, padR = 18, top = 8;
+    const rows = [
+      { key: "tPlate", label: "T_plate · R2", unit: "°C", min: 52, max: 66, color: "var(--viz-liquid)", limit: 60, limitColor: "var(--error)" },
+      { key: "cduDt", label: "CDU ΔT", unit: "K", min: 7, max: 11, color: "var(--viz-cool)", limit: 10, limitColor: "var(--warning)" },
+      { key: "pump", label: "Pump RPM", unit: "%", min: 40, max: 90, color: "var(--primary)" },
+    ];
+    const rowH = 46, gap = 14, evH = 34;
+    const totalH = top + rows.length * (rowH + gap) + evH + 6;
+    const x = (t) => padL + (t / 1800) * (W - padL - padR);
+    const els = [];
+    rows.forEach((r, i) => {
+      const y0 = top + i * (rowH + gap), yTop = y0 + 4, yBot = y0 + rowH - 6;
+      const yv = (v) => yBot - ((v - r.min) / (r.max - r.min)) * (yBot - yTop);
+      els.push(E("text", { key: r.key + "l", x: 8, y: y0 + rowH / 2 - 3, fontFamily: "var(--font-sans)", fontSize: 10, fontWeight: 700, fill: "var(--text-secondary)" }, r.label));
+      els.push(E("text", { key: r.key + "u", x: 8, y: y0 + rowH / 2 + 10, fontFamily: "var(--font-mono)", fontSize: 9, fill: "var(--text-tertiary)" }, r.unit));
+      els.push(E("rect", { key: r.key + "bx", x: padL, y: yTop, width: W - padL - padR, height: yBot - yTop, rx: 6, fill: "var(--surface-sunken)", stroke: "var(--divider)", strokeWidth: 1 }));
+      if (r.limit != null) { const ly = yv(r.limit); els.push(E("line", { key: r.key + "lim", x1: padL, x2: W - padR, y1: ly, y2: ly, stroke: r.limitColor, strokeWidth: 1, strokeDasharray: "3 3", opacity: 0.7 })); }
+      const pts = []; for (let t = 0; t <= 1800; t += 30) pts.push(`${x(t).toFixed(1)},${yv(this.tlSample(r.key, t)).toFixed(1)}`);
+      els.push(E("polyline", { key: r.key + "pl", points: pts.join(" "), fill: "none", stroke: r.color, strokeWidth: 1.8, strokeLinejoin: "round" }));
+      const cv = this.tlSample(r.key, pos);
+      els.push(E("circle", { key: r.key + "dot", cx: x(pos), cy: yv(cv), r: 3.2, fill: r.color, stroke: "var(--surface)", strokeWidth: 1.5 }));
+      els.push(E("text", { key: r.key + "cv", x: x(pos) + 6, y: yv(cv) - 5, fontFamily: "var(--font-mono)", fontSize: 10, fontWeight: 700, fill: r.color }, cv.toFixed(1)));
+    });
+    const evY = top + rows.length * (rowH + gap);
+    els.push(E("text", { key: "evl", x: 8, y: evY + 13, fontFamily: "var(--font-sans)", fontSize: 10, fontWeight: 700, fill: "var(--text-secondary)" }, "Events"));
+    els.push(E("line", { key: "evbase", x1: padL, x2: W - padR, y1: evY + 10, y2: evY + 10, stroke: "var(--divider)", strokeWidth: 1 }));
+    this.tlEvents().forEach((e, i) => { els.push(E("circle", { key: "ev" + i, cx: x(e.t), cy: evY + 10, r: 4, fill: e.dotColor, stroke: "var(--surface)", strokeWidth: 1.5 })); });
+    for (let m = 0; m <= 30; m += 5) { const t = m * 60; els.push(E("text", { key: "xt" + m, x: x(t), y: totalH - 2, textAnchor: "middle", fontFamily: "var(--font-mono)", fontSize: 8.5, fill: "var(--text-tertiary)" }, (m < 10 ? "0" : "") + m + ":00")); }
+    els.push(E("line", { key: "now", x1: x(pos), x2: x(pos), y1: top - 2, y2: evY + 18, stroke: "var(--text)", strokeWidth: 1, strokeDasharray: "2 2", opacity: 0.55 }));
+    return E("svg", { width: "100%", viewBox: `0 0 ${W} ${totalH}`, style: { display: "block" } }, els);
+  }
+  ext2Vals() {
+    const pos = this.state.tPos;
+    const all = this.tlEvents();
+    const filt = this.state.tlFilter;
+    const events = all.filter((e) => filt === "all" ? true : filt === "alarms" ? ["alarm", "fallback", "rca"].includes(e.type) : e.type === "control");
+    const fired = all.filter((e) => e.t <= pos);
+    const last = fired[fired.length - 1];
+    const tp = this.tlSample("tPlate", pos), cdt = this.tlSample("cduDt", pos), pmp = this.tlSample("pump", pos);
+    return {
+      ext2Events: events.map((e) => ({ ...e, jump: () => this.setState({ tPos: e.t }) })),
+      ext2Strip: this.makeTimelineStrip(pos),
+      ext2Clock: this.fmtClock(pos),
+      ext2Cursor: [
+        { label: "T_plate · R2", value: tp.toFixed(1), unit: "°C", color: tp > 60 ? "var(--error-fg)" : "var(--text)" },
+        { label: "CDU ΔT", value: cdt.toFixed(1), unit: "K", color: cdt > 10 ? "var(--warning-fg)" : "var(--text)" },
+        { label: "Pump RPM", value: Math.round(pmp), unit: "%", color: "var(--text)" },
+      ],
+      ext2Last: last ? last.typeLabel + " · " + last.title : "—",
+      ext2Fired: fired.length + " / " + all.length,
+      ext2PlayLabel: this.state.tPlaying ? "⏸  Pause" : "▶  Play",
+      ext2Filters: [["all", "All"], ["alarms", "Alarms"], ["controls", "Controls"]].map(([k, label]) => ({ label, style: this.chipStyle(filt === k), onClick: () => this.setState({ tlFilter: k }) })),
+      ext2Speeds: [1, 5, 10].map((sp) => ({ label: sp + "×", style: this.chipStyle(this.state.tSpeed === sp), onClick: () => this.setState({ tSpeed: sp }) })),
+      ext2ScrubStyle: this.scrubFill(pos, 0, 1800),
+      ext2SetPos: (v) => this.setState({ tPos: v }),
+      ext2Play: () => this.tlTogglePlay(),
+      ext2Start: () => this.setState({ tPos: 0 }),
+      ext2End: () => this.setState({ tPos: 1800 }),
+      ext2Bk: () => this.setState((s) => ({ tPos: Math.max(0, s.tPos - 30) })),
+      ext2Fw: () => this.setState((s) => ({ tPos: Math.min(1800, s.tPos + 30) })),
+      ext2OpenRca: () => this.setView("ext3"),
+    };
+  }
+  // ---- EXT-4 model confidence ----
+  ext4Vals() {
+    const defs = [
+      { name: "Air-side ROM", c: 60, status: "Synthetic baseline", source: "Distance-from-CRAC gradient seed (no CFD file loaded yet).", limit: "Spatial accuracy ±3°C. Not a full CFD field — a fast surrogate.", upgrade: "Load real CFD CSV → auto-calibrate the ROM.", action: "Load CFD data →" },
+      { name: "Liquid hydraulics", c: 85, status: "Physics · Darcy-Weisbach", source: "Newton solver over the topology graph, analytical pressure-drop laws.", limit: "Pipe roughness & fitting K from spec, not measured. ±8% on absolute flow.", upgrade: "Field calibration against the CDU flow meter.", action: null },
+      { name: "Cold plate thermal", c: 80, status: "Lumped RC · ε-NTU", source: "hA from datasheet, thermal mass from plate geometry.", limit: "Spatially uniform — in-plate hot spot unresolved, ±5°C.", upgrade: "3D cold-plate model (DiffLiquidTwin CP3D).", action: null },
+      { name: "CDU / heat exchanger", c: 65, status: "Equivalent COP", source: "Manufacturer COP curve, simplified.", limit: "No chiller dynamics; facility water assumed constant at 15°C.", upgrade: "Connect BMS facility-water temperature.", action: "Connect BMS →" },
+      { name: "Coupling · air ↔ liquid", c: 70, status: "Explicit weak coupling", source: "One-way per step: liquid solve first, then air residual.", limit: "No inner iteration between subsystems within a step.", upgrade: "Multi-iteration coupling (future).", action: null },
+      { name: "PUE / WUE", c: 75, status: "Simplified facility", source: "IT + pump + CRAC fan + COP rejection model.", limit: "Excludes lighting, UPS losses, raised-floor fan losses.", upgrade: "Add facility power-meter telemetry.", action: "Connect BMS →" },
+    ];
+    const tone = (c) => c >= 80 ? ["var(--success)", "var(--success-fg)", "var(--success-soft)"] : c >= 60 ? ["var(--warning)", "var(--warning-fg)", "var(--warning-soft)"] : ["var(--error)", "var(--error-fg)", "var(--error-soft)"];
+    const rows = defs.map((d) => {
+      const [col, fg, soft] = tone(d.c);
+      return { ...d,
+        badgeStyle: { display: "inline-flex", alignItems: "center", gap: "6px", height: "23px", padding: "0 10px", borderRadius: "999px", background: soft, color: fg, fontFamily: "var(--font-sans)", fontSize: "11px", fontWeight: 700 },
+        dot: col, confColor: fg,
+        barStyle: { width: d.c + "%", height: "100%", borderRadius: "999px", background: col, transition: "width .4s var(--ease-out)" },
+        onAction: () => this.setView("ext6") };
+    });
+    return { ext4Rows: rows, ext4Overall: 72, ext4OverallBar: { width: "72%", height: "100%", borderRadius: "999px", background: "var(--warning)" } };
+  }
+  // ---- EXT-3 RCA ----
+  RCA_CAT = { User: "var(--info)", Physics: "var(--viz-liquid)", Coupling: "var(--viz-air)", Thermal: "var(--warning)", Alarm: "var(--error)", Cascade: "var(--red-dot)" };
+  makeRcaGraph() {
+    const E = React.createElement, cat = this.RCA_CAT;
+    const nodes = [
+      { n: 1, cat: "User", title: "Pump 80→60%" }, { n: 2, cat: "User", title: "V2 valve 70→45%" },
+      { n: 3, cat: "Physics", title: "CP-R2 capacity ↓" }, { n: 4, cat: "Coupling", title: "q_liquid < target" },
+      { n: 5, cat: "Thermal", title: "T_plate 52→63°C" }, { n: 6, cat: "Alarm", title: "ALARM 63>60°C" },
+      { n: 7, cat: "Cascade", title: "Air +117W" },
+    ];
+    const W = 840, NW = 176, NH = 58;
+    const pos = [{ x: 16, y: 16 }, { x: 228, y: 16 }, { x: 440, y: 16 }, { x: 652, y: 16 }, { x: 652, y: 150 }, { x: 440, y: 150 }, { x: 228, y: 150 }];
+    const edges = [[0, 1, "mdot ▼25%"], [1, 2, "flow ▼57%"], [2, 3, "cap 380→198W"], [3, 4, "deficit 117W"], [4, 5, "ΔT/dt ↑"], [5, 6, "spill to air"]];
+    const els = [];
+    edges.forEach(([a, b, lab], i) => {
+      const pa = pos[a], pb = pos[b]; let x1, y1, x2, y2;
+      if (pa.y === pb.y) { const dir = pb.x > pa.x ? 1 : -1; x1 = pa.x + (dir > 0 ? NW : 0); y1 = pa.y + NH / 2; x2 = pb.x + (dir > 0 ? 0 : NW); y2 = pb.y + NH / 2; }
+      else { x1 = pa.x + NW / 2; y1 = pa.y + NH; x2 = pb.x + NW / 2; y2 = pb.y; }
+      els.push(E("line", { key: "e" + i, x1, y1, x2, y2, stroke: "var(--border-strong)", strokeWidth: 1.6 }));
+      const ang = Math.atan2(y2 - y1, x2 - x1), ah = 6.5;
+      els.push(E("polygon", { key: "a" + i, points: `${x2},${y2} ${x2 - ah * Math.cos(ang - 0.5)},${y2 - ah * Math.sin(ang - 0.5)} ${x2 - ah * Math.cos(ang + 0.5)},${y2 - ah * Math.sin(ang + 0.5)}`, fill: "var(--border-strong)" }));
+      const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
+      els.push(E("rect", { key: "lr" + i, x: lx - 40, y: ly - 9, width: 80, height: 18, rx: 5, fill: "var(--surface)", stroke: "var(--border)", strokeWidth: 1 }));
+      els.push(E("text", { key: "lt" + i, x: lx, y: ly + 3.5, textAnchor: "middle", fontFamily: "var(--font-mono)", fontSize: 9, fill: "var(--text-secondary)" }, lab));
+    });
+    nodes.forEach((nd, i) => {
+      const p = pos[i], c = cat[nd.cat];
+      els.push(E("rect", { key: "n" + i, x: p.x, y: p.y, width: NW, height: NH, rx: 11, fill: "var(--surface)", stroke: c, strokeWidth: nd.cat === "Alarm" ? 2.4 : 1.4 }));
+      els.push(E("circle", { key: "nc" + i, cx: p.x + 17, cy: p.y + 17, r: 9, fill: c }));
+      els.push(E("text", { key: "nn" + i, x: p.x + 17, y: p.y + 20.5, textAnchor: "middle", fontFamily: "var(--font-mono)", fontSize: 10, fontWeight: 700, fill: "#fff" }, nd.n));
+      els.push(E("text", { key: "nt" + i, x: p.x + 33, y: p.y + 22, fontFamily: "var(--font-sans)", fontSize: 11.5, fontWeight: 700, fill: "var(--text)" }, nd.title));
+      els.push(E("text", { key: "ncat" + i, x: p.x + 15, y: p.y + 45, fontFamily: "var(--font-sans)", fontSize: 9, fontWeight: 700, fill: c, letterSpacing: ".05em" }, nd.cat.toUpperCase()));
+    });
+    return E("svg", { width: "100%", viewBox: `0 0 ${W} ${150 + NH + 16}`, style: { display: "block" } }, els);
+  }
+  ext3Vals() {
+    const cat = this.RCA_CAT;
+    const steps = [
+      { n: 1, t: "00:03:00", cat: "User", title: "Pump RPM decreased 80% → 60%", effect: "Total mdot 6.5 → 4.9 L/min  (▼ 25%)" },
+      { n: 2, t: "00:09:00", cat: "User", title: "V2 valve opening reduced 70% → 45%", effect: "CP-R2 branch flow 1.42 → 0.61 L/min  (▼ 57%)" },
+      { n: 3, t: "00:09:30", cat: "Physics", title: "CP-R2 heat-removal capacity dropped", effect: "capacity 380 → 198 W  (▼ 48%) · q = f(mdot 0.61, T_in 18°C, hA 820)" },
+      { n: 4, t: "00:10:00", cat: "Coupling", title: "q_liquid_actual < target · R2 / S02", effect: "target 315 W, actual 198 W → 117 W deficit spilled to air side" },
+      { n: 5, t: "00:11:30", cat: "Thermal", title: "CP-R2 T_plate rising 52 → 63.4°C", effect: "dT/dt = (Q_chip − q_liquid_actual) / (m_plate · cp)" },
+      { n: 6, t: "00:12:00", cat: "Alarm", title: "T_plate 63.4°C > safety limit 60°C → ALARM", effect: "safety_limits.cold_plate_max_c breached" },
+      { n: 7, t: "00:12:10", cat: "Cascade", title: "Air-side residual heat +117 W at R2", effect: "Air ROM rose +0.8°C near the Row-A hot aisle" },
+    ];
+    const rows = steps.map((s, i) => ({ ...s, color: cat[s.cat], notLast: i < steps.length - 1,
+      numStyle: { display: "flex", alignItems: "center", justifyContent: "center", width: "26px", height: "26px", borderRadius: "999px", background: cat[s.cat], color: "#fff", fontFamily: "var(--font-mono)", fontSize: "12px", fontWeight: 700, flex: "0 0 26px" },
+      badge: { display: "inline-flex", alignItems: "center", height: "20px", padding: "0 9px", borderRadius: "999px", background: `color-mix(in srgb, ${cat[s.cat]} 15%, transparent)`, color: cat[s.cat], fontFamily: "var(--font-sans)", fontSize: "10px", fontWeight: 700 } }));
+    const v = this.state.rcaVariant;
+    const segStyle = (on) => ({ height: "30px", padding: "0 15px", border: "none", borderRadius: "7px", cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: "12.5px", fontWeight: on ? 700 : 500, background: on ? "var(--surface)" : "transparent", color: on ? "var(--text)" : "var(--text-secondary)", boxShadow: on ? "var(--shadow-sm)" : "none" });
+    return {
+      rcaChain: v === "chain", rcaGraph: v === "graph",
+      ext3Steps: rows, ext3GraphEl: this.makeRcaGraph(),
+      ext3ChainStyle: segStyle(v === "chain"), ext3GraphStyle: segStyle(v === "graph"),
+      ext3SetChain: () => this.setState({ rcaVariant: "chain" }), ext3SetGraph: () => this.setState({ rcaVariant: "graph" }),
+      ext3ViewTimeline: () => this.setState({ view: "ext2", tPos: 720 }),
+      ext3CreateScenario: () => this.setView("ext1"),
+      ext3Recs: [
+        { group: "Immediate", items: [{ id: "R1", text: "Open V2 valve to ≥ 65% to restore CP-R2 flow ≥ 1.1 L/min." }, { id: "R2", text: "If V2 cannot increase, reduce R2 server load below 280 W temporarily." }] },
+        { group: "Short-term", items: [{ id: "R3", text: "Pump 60% is insufficient for full load + V2 partial closure. Minimum recommended RPM at this valve config: 72%." }, { id: "R4", text: "Liquid coverage for Rack 2 can be raised to 85% to add thermal margin." }] },
+      ],
+    };
+  }
+  // ---- shared scenario list (built-in + saved by optimizer) ----
+  allScenarios() { return [...this.SCENARIOS, ...(this.state.savedScenarios || [])]; }
+  checkBox(on) { return { style: { width: "20px", height: "20px", borderRadius: "6px", border: `1.5px solid ${on ? "var(--primary)" : "var(--border-strong)"}`, background: on ? "var(--primary)" : "transparent", color: "var(--text-on-primary)", cursor: "pointer", fontSize: "12px", fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: 0, flex: "0 0 20px" }, mark: on ? "✓" : "" }; }
+  wtFill(v) { return { width: "100%", height: "4px", borderRadius: "999px", background: `linear-gradient(90deg, var(--primary) ${v * 100}%, var(--surface-sunken) ${v * 100}%)` }; }
+
+  // ---- EXT-7 optimization (real random search over the engine) ----
+  optCurrentParams() { return { pump: 0.55, valveAll: 1.0, crac: 23, cov: 0.70, loadScale: 1.25 }; }
+  optBuild(p) { return this.buildControl({ pump: p.pump, crac: p.crac, cov: p.cov, loadScale: 1.25, valves: this.valvesAll(p.valveAll) }); }
+  valvesAll(v) { const o = {}; this.RACKS.forEach((r) => (o[r.id] = v)); return o; }
+  runOptimize() {
+    if (this._optTimer) clearTimeout(this._optTimer);
+    this.setState({ optRunning: true, optApplied: false });
+    this._optTimer = setTimeout(() => {
+      const st = this.state, w = st.optWeights, obj = st.optObj, vars = st.optVars, cons = st.optCons;
+      const cur = this.optCurrentParams();
+      const wp = (k) => (obj[k] ? w[k] : 0);
+      const score = (m) => {
+        let s = wp("pue") * m.pue + wp("tmax") * (m.tMaxAir / 40) + wp("pump") * (m.pumpPower / 2000) - wp("liq") * m.liquidFraction;
+        if (cons.plate && m.plateMax > 60) s += (m.plateMax - 60) * 0.5;
+        if (cons.air && m.tMaxAir > 32) s += (m.tMaxAir - 32) * 0.6;
+        if (cons.cdu && m.cduReturn > 45) s += (m.cduReturn - 45) * 0.3;
+        return s;
+      };
+      let best = null, bestS = Infinity, bestM = null;
+      for (let i = 0; i < 700; i++) {
+        const p = { pump: vars.pump ? 0.3 + Math.random() * 0.7 : cur.pump, valveAll: vars.valve ? 0.4 + Math.random() * 0.6 : cur.valveAll, crac: vars.crac ? 18 + Math.random() * 8 : cur.crac, cov: vars.cov ? 0.5 + Math.random() * 0.45 : cur.cov };
+        const m = this.solve(this.optBuild(p)).metrics;
+        const s = score(m);
+        if (s < bestS) { bestS = s; best = p; bestM = m; }
+      }
+      const curM = this.solve(this.optBuild(cur)).metrics;
+      this.setState({ optRunning: false, optResult: { cur, curM, set: best, optM: bestM } });
+    }, 480);
+  }
+  ext7Vals() {
+    const st = this.state;
+    const seg = (on) => ({ flex: 1, height: "34px", border: "none", borderRadius: "8px", cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: "12.5px", fontWeight: on ? 700 : 500, background: on ? "var(--surface)" : "transparent", color: on ? "var(--text)" : "var(--text-secondary)", boxShadow: on ? "var(--shadow-sm)" : "none" });
+    const objDefs = [["pue", "Minimize PUE"], ["tmax", "Minimize T_max (air)"], ["pump", "Minimize pump power"], ["liq", "Maximize liquid fraction"]];
+    const objRows = objDefs.map(([k, label]) => { const cb = this.checkBox(st.optObj[k]); return { key: k, label, cbStyle: cb.style, cbMark: cb.mark, onToggle: () => this.setState((s) => ({ optObj: { ...s.optObj, [k]: !s.optObj[k] } })), w: st.optWeights[k].toFixed(2), wFill: this.wtFill(st.optWeights[k]), onW: (v) => this.setState((s) => ({ optWeights: { ...s.optWeights, [k]: v } })) }; });
+    const consDefs = [["plate", "T_plate_max ≤ 60 °C"], ["air", "T_air_inlet ≤ 32 °C"], ["cdu", "CDU return ≤ 45 °C"], ["pump", "Pump RPM ≥ 30 %"]];
+    const consRows = consDefs.map(([k, label]) => { const cb = this.checkBox(st.optCons[k]); return { key: k, label, cbStyle: cb.style, cbMark: cb.mark, onToggle: () => this.setState((s) => ({ optCons: { ...s.optCons, [k]: !s.optCons[k] } })) }; });
+    const varDefs = [["pump", "Pump P1 RPM", "30 – 100 %"], ["valve", "Valve opening", "40 – 100 %"], ["crac", "CRAC setpoint", "18 – 26 °C"], ["cov", "Liquid coverage", "50 – 95 %"]];
+    const varRows = varDefs.map(([k, label, range]) => { const cb = this.checkBox(st.optVars[k]); return { key: k, label, range, cbStyle: cb.style, cbMark: cb.mark, onToggle: () => this.setState((s) => ({ optVars: { ...s.optVars, [k]: !s.optVars[k] } })) }; });
+    const out = {
+      ext7ModeManual: seg(st.optMode === "manual"), ext7ModeSuggest: seg(st.optMode === "suggest"), ext7ModeAuto: seg(st.optMode === "auto"),
+      ext7SetManual: () => this.setState({ optMode: "manual" }), ext7SetSuggest: () => this.setState({ optMode: "suggest" }), ext7SetAuto: () => this.setState({ optMode: "auto" }),
+      ext7Obj: objRows, ext7Cons: consRows, ext7Vars: varRows,
+      ext7Run: () => this.runOptimize(), ext7Running: st.optRunning,
+      ext7RunLabel: st.optRunning ? "Searching…" : "▶  Run optimization",
+      ext7HasResult: !!st.optResult && !st.optRunning,
+      ext7Applied: st.optApplied,
+    };
+    if (st.optResult) {
+      const r = st.optResult, c = r.curM, o = r.optM;
+      const row = (label, cv, ov, unit, lowerBetter, hardOk) => {
+        const dd = ov - cv; const good = lowerBetter ? dd < 0 : dd > 0;
+        const arrow = (lowerBetter ? (dd <= 0 ? "▼ " : "▲ ") : (dd >= 0 ? "▲ " : "▼ "));
+        return { label, cur: cv, opt: ov, unit, delta: arrow + Math.abs(dd), deltaColor: Math.abs(dd) < 1e-6 ? "var(--text-secondary)" : good ? "var(--success-fg)" : "var(--error-fg)", flag: hardOk ? "✓" : "" };
+      };
+      out.ext7Result = [
+        row("PUE", c.pue.toFixed(2), o.pue.toFixed(2), "", true, o.pue <= c.pue),
+        row("T_max (air)", c.tMaxAir.toFixed(1), o.tMaxAir.toFixed(1), "°C", true, o.tMaxAir <= 32),
+        row("Pump power", Math.round(c.pumpPower), Math.round(o.pumpPower), "W", true, true),
+        row("T_plate max", c.plateMax.toFixed(1), o.plateMax.toFixed(1), "°C", true, o.plateMax <= 60),
+        row("Liquid fraction", Math.round(c.liquidFraction * 100), Math.round(o.liquidFraction * 100), "%", false, true),
+      ];
+      out.ext7Setpoints = [
+        { label: "Pump P1", from: Math.round(r.cur.pump * 100) + "%", to: Math.round(r.set.pump * 100) + "%" },
+        { label: "Valve", from: Math.round(r.cur.valveAll * 100) + "%", to: Math.round(r.set.valveAll * 100) + "%" },
+        { label: "CRAC", from: r.cur.crac.toFixed(0) + "°C", to: r.set.crac.toFixed(0) + "°C" },
+        { label: "Coverage", from: Math.round(r.cur.cov * 100) + "%", to: Math.round(r.set.cov * 100) + "%" },
+      ];
+      out.ext7Apply = () => this.setState({ optApplied: true });
+      out.ext7Reject = () => this.setState({ optResult: null, optApplied: false });
+      out.ext7Save = () => {
+        const r2 = this.state.optResult; if (!r2) return;
+        const sc = { id: "opt" + Date.now(), name: "Optimized_2026-06-16", created: "now", p: { pump: r2.set.pump, crac: r2.set.crac, cov: r2.set.cov, loadScale: 1.25, valves: this.valvesAll(r2.set.valveAll) } };
+        this.setState((s) => ({ savedScenarios: [...(s.savedScenarios || []), sc], view: "ext1", compare: false, selected: ["s1", sc.id] }));
+      };
+    }
+    return out;
+  }
+  // ---- EXT-5 config validation ----
+  CFG_SECTIONS = [
+    { id: "metadata", name: "metadata", count: "4 fields", checks: [
+      { id: "m1", sev: "ok", text: "name, site, version present" },
+      { id: "m2", sev: "ok", text: "schema_version 2.1 supported" } ] },
+    { id: "geometry", name: "room_geometry", count: "3 fields", checks: [
+      { id: "g1", sev: "ok", text: "dimensions 12.0 × 8.0 × 3.2 m valid" },
+      { id: "g2", sev: "warn", text: "crac_units[1].position outside room bounds (x=12.8 > 12.0)", fix: "Clamp x to 11.6 m (0.4 m clearance)" } ] },
+    { id: "servers", name: "servers", count: "64 racks", checks: [
+      { id: "s1", sev: "ok", text: "64 racks · 8 servers each · IDs unique" },
+      { id: "s2", sev: "error", text: "rack B-03 nominal_power 52 kW > rack frame rating 45 kW", fix: "Cap nominal_power at 45 kW" },
+      { id: "s3", sev: "warn", text: "rack B-03 missing coverage field — defaulting to 0.8", fix: "Insert coverage: 0.80" } ] },
+    { id: "liquid", name: "liquid_topology", count: "graph", checks: [
+      { id: "l1", sev: "ok", text: "CDU → manifold → 64 cold plates · graph connected" },
+      { id: "l2", sev: "error", text: "valve V2 references cold_plate CP-R2-X (undefined node)", fix: "Re-point V2 → CP-R2 (nearest match)" },
+      { id: "l3", sev: "ok", text: "no cycles · single source (CDU-01)" } ] },
+    { id: "safety", name: "safety_limits", count: "5 limits", checks: [
+      { id: "f1", sev: "ok", text: "cold_plate_max 60°C, air_inlet_max 32°C in range" },
+      { id: "f2", sev: "warn", text: "coolant_return_max 48°C > recommended 45°C", fix: "Lower to 45°C" } ] },
+  ];
+  ext5Vals() {
+    const fixed = this.state.cfgFixed;
+    const sevTone = { ok: ["var(--success)", "var(--success-fg)"], warn: ["var(--warning)", "var(--warning-fg)"], error: ["var(--error)", "var(--error-fg)"] };
+    let errs = 0, warns = 0;
+    const sections = this.CFG_SECTIONS.map((sec) => {
+      let secSev = "ok";
+      const checks = sec.checks.map((c) => {
+        const isFixed = !!fixed[c.id];
+        const sev = isFixed ? "ok" : c.sev;
+        if (sev === "error") { errs++; secSev = "error"; }
+        else if (sev === "warn") { warns++; if (secSev !== "error") secSev = "warn"; }
+        const [dot, fg] = sevTone[sev];
+        return { id: c.id, dot, fg, text: isFixed ? c.text.split("—")[0].trim() : c.text,
+          fixed: isFixed, hasFix: !!c.fix && !isFixed, fix: c.fix,
+          onFix: () => this.setState((s) => ({ cfgFixed: { ...s.cfgFixed, [c.id]: true } })),
+          icon: sev === "ok" ? "✓" : sev === "warn" ? "!" : "×" };
+      });
+      const [sdot, sfg] = sevTone[secSev];
+      return { id: sec.id, name: sec.name, count: sec.count, checks, dot: sdot, fg: sfg,
+        statusLabel: secSev === "ok" ? "Pass" : secSev === "warn" ? "Review" : "Fail" };
+    });
+    const total = errs + warns;
+    const valid = errs === 0;
+    return { ext5Sections: sections, ext5Errs: errs, ext5Warns: warns,
+      ext5Valid: valid,
+      ext5BannerStyle: { display: "flex", alignItems: "center", gap: "14px", padding: "14px 18px", borderRadius: "14px", marginBottom: "18px", background: valid ? "var(--success-soft)" : "var(--error-soft)", border: `1px solid ${valid ? "var(--success)" : "var(--error)"}` },
+      ext5BannerDot: valid ? "var(--success)" : "var(--error)",
+      ext5BannerFg: valid ? "var(--success-fg)" : "var(--error-fg)",
+      ext5BannerTitle: valid ? "Configuration valid — safe to load" : `${errs} error${errs !== 1 ? "s" : ""} · ${warns} warning${warns !== 1 ? "s" : ""} — resolve errors before loading`,
+      ext5BannerSub: valid ? "All sections pass integrity checks. The model can be instantiated." : "Auto-fix is available for each finding. Errors block loading; warnings do not.",
+      ext5LoadStyle: { height: "38px", padding: "0 20px", border: "none", borderRadius: "9px", cursor: valid ? "pointer" : "not-allowed", fontFamily: "var(--font-sans)", fontSize: "13px", fontWeight: 700, background: valid ? "var(--primary)" : "var(--surface-sunken)", color: valid ? "var(--text-on-primary)" : "var(--text-disabled)" },
+      ext5FixAll: () => { const all = {}; this.CFG_SECTIONS.forEach((s) => s.checks.forEach((c) => { if (c.fix) all[c.id] = true; })); this.setState({ cfgFixed: all }); },
+      ext5Open: () => this.setView("engine"),
+    };
+  }
+
+  // ---- EXT-6 telemetry mapping ----
+  MAP_POINTS = [
+    { id: "ext.dcim.crac01.supply", src: "DCIM", label: "CRAC-01 supply air", val: "22.4", unit: "°C", live: true },
+    { id: "ext.cdu.p1.rpm_pct", src: "CDU", label: "Pump P1 speed", val: "78", unit: "%", live: true },
+    { id: "ext.cdu.p1.flow_lpm", src: "CDU", label: "Loop flow rate", val: "6.31", unit: "L/min", live: true },
+    { id: "ext.bms.facility.water_c", src: "BMS", label: "Facility water temp", val: "15.2", unit: "°C", live: true },
+    { id: "ext.dcim.rackB03.inlet_c", src: "DCIM", label: "Rack B-03 inlet", val: "27.8", unit: "°C", live: true },
+    { id: "ext.cdu.return_c", src: "CDU", label: "CDU return temp", val: "41.6", unit: "°C", live: false },
+  ];
+  MODEL_TARGETS = [
+    { id: "crac.setpoint", label: "CRAC setpoint", comp: "Air ROM" },
+    { id: "pump.p1.rpm", label: "Pump P1 RPM", comp: "Hydraulics" },
+    { id: "cdu.flow", label: "CDU loop flow", comp: "Hydraulics" },
+    { id: "cdu.supply", label: "CDU supply temp", comp: "CDU model" },
+    { id: "cdu.return", label: "CDU return temp", comp: "CDU model" },
+    { id: "air.rackB03.inlet", label: "Rack B-03 air inlet", comp: "Air ROM" },
+  ];
+  ext6Vals() {
+    const b = this.state.mapBindings;
+    const srcTone = { DCIM: "var(--info-fg)", CDU: "var(--viz-liquid)", BMS: "var(--viz-cool)" };
+    const usedTargets = new Set(Object.values(b).filter(Boolean));
+    const rows = this.MAP_POINTS.map((p) => {
+      const tgt = b[p.id];
+      const tObj = this.MODEL_TARGETS.find((t) => t.id === tgt);
+      const sel = this.state.mapSel === p.id;
+      return { id: p.id, src: p.src, srcColor: srcTone[p.src] || "var(--text-secondary)",
+        label: p.label, val: p.val, unit: p.unit,
+        live: p.live, liveColor: p.live ? "var(--success)" : "var(--text-tertiary)",
+        liveLabel: p.live ? "live" : "stale",
+        bound: !!tgt, targetLabel: tObj ? tObj.label : "— unmapped —",
+        targetColor: tObj ? "var(--text)" : "var(--text-tertiary)",
+        rowStyle: { display: "grid", gridTemplateColumns: "70px 1.5fr 1fr 1.4fr 78px", gap: "12px", padding: "12px 16px", borderBottom: "1px solid var(--divider)", alignItems: "center", cursor: "pointer", background: sel ? "var(--primary-soft-12)" : "transparent" },
+        onSelect: () => this.setState({ mapSel: p.id }) };
+    });
+    const sel = this.MAP_POINTS.find((p) => p.id === this.state.mapSel);
+    const selBinding = sel ? b[sel.id] : null;
+    const targetOpts = this.MODEL_TARGETS.map((t) => {
+      const taken = usedTargets.has(t.id) && selBinding !== t.id;
+      const active = selBinding === t.id;
+      return { id: t.id, label: t.label, comp: t.comp, taken, active,
+        style: { display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "10px 13px", borderRadius: "10px", border: `1px solid ${active ? "var(--primary)" : "var(--border)"}`, background: active ? "var(--primary-soft)" : taken ? "var(--surface-sunken)" : "var(--surface)", cursor: taken ? "not-allowed" : "pointer", marginBottom: "8px", opacity: taken ? 0.5 : 1 },
+        onClick: () => { if (taken) return; this.setState((s) => ({ mapBindings: { ...s.mapBindings, [sel.id]: active ? null : t.id } })); } };
+    });
+    const boundCount = Object.values(b).filter(Boolean).length;
+    // model-vs-real for the four bound numeric pairs
+    const compRows = [
+      { label: "Pump P1 RPM", real: "78%", model: "80%", drift: "+2%", ok: true },
+      { label: "Loop flow", real: "6.31 L/min", model: "6.18 L/min", drift: "−2.1%", ok: true },
+      { label: "Rack B-03 inlet", real: "27.8°C", model: "26.4°C", drift: "−1.4°C", ok: true },
+      { label: "CDU return", real: "41.6°C", model: "43.9°C", drift: "+2.3°C", ok: false },
+    ];
+    return { ext6Rows: rows, ext6SelLabel: sel ? sel.label : "—", ext6SelId: sel ? sel.id : "",
+      ext6SelVal: sel ? sel.val + " " + sel.unit : "", ext6Targets: targetOpts,
+      ext6Bound: boundCount, ext6Total: this.MAP_POINTS.length,
+      ext6CompRows: compRows.map((c) => ({ ...c, driftColor: c.ok ? "var(--success-fg)" : "var(--warning-fg)" })),
+      ext6Apply: () => this.setView("engine"),
+    };
+  }
+
+  // ---- EXT-8 export report ----
+  ext8Vals() {
+    const inc = this.state.rptInc;
+    const live = this.solve(this.defaultControl());
+    const m = live.metrics;
+    const defs = [
+      { id: "kpi", label: "KPI summary", desc: "PUE, IT load, max air inlet, cooling margin" },
+      { id: "scenarios", label: "Scenario comparison", desc: "Baseline_v1 vs LiqCov88 delta table" },
+      { id: "timeline", label: "Event timeline", desc: "30-min replay with alarms & control changes" },
+      { id: "rca", label: "Root-cause analysis", desc: "PLATE_OVERTEMP causal chain + recommendations" },
+      { id: "confidence", label: "Model confidence", desc: "Per sub-model trust + overall 72%" },
+      { id: "optimize", label: "Optimization result", desc: "Current vs optimized setpoints" },
+    ];
+    const items = defs.map((d) => { const on = inc[d.id]; const cb = this.checkBox(on);
+      return { ...d, on, cbStyle: cb.style, cbMark: cb.mark, onToggle: () => this.setState((s) => ({ rptInc: { ...s.rptInc, [d.id]: !s.rptInc[d.id] } })) }; });
+    const cnt = defs.filter((d) => inc[d.id]).length;
+    const wm = this.checkBox(inc.watermark);
+    return { ext8Items: items, ext8Count: cnt,
+      ext8Kpi: [
+        { label: "PUE", value: m.pue.toFixed(2), unit: "" },
+        { label: "IT load", value: (m.itPower / 1000).toFixed(1), unit: "kW" },
+        { label: "Max air inlet", value: m.tMaxAir.toFixed(1), unit: "°C" },
+        { label: "Cooling margin", value: m.coolingMargin.toFixed(1), unit: "K" },
+      ],
+      ext8IncKpi: inc.kpi, ext8IncScen: inc.scenarios, ext8IncTl: inc.timeline,
+      ext8IncRca: inc.rca, ext8IncConf: inc.confidence, ext8IncOpt: inc.optimize, ext8IncWm: inc.watermark,
+      ext8WmStyle: wm.style, ext8WmMark: wm.mark,
+      ext8ToggleWm: () => this.setState((s) => ({ rptInc: { ...s.rptInc, watermark: !s.rptInc.watermark } })),
+      ext8Print: () => { try { window.print(); } catch (e) {} },
+    };
+  }
+
+  /*METHODS*/
+}
+</script>
+</body>
+</html>

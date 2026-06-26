@@ -1,0 +1,54 @@
+/* ============================================================================
+ * Red Dot AI — Base layer
+ * Light, opt-in resets + a couple of brand helper classes. Nothing here forces
+ * a global box-sizing/margin reset onto consumers — it scopes to .rda-root and
+ * sensible element defaults so the tokens render correctly in specimen cards.
+ * ========================================================================== */
+
+body {
+  font-family: var(--font-sans);
+  letter-spacing: var(--body-letter-spacing);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Brand display helper — Sora headline voice */
+.rda-display {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--text-display-tracking);
+  line-height: var(--text-display-line);
+  color: var(--text);
+}
+
+/* Eyebrow / section label — the "00 · Live preview" pattern */
+.rda-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-label-size);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* Canonical panel — surface + hairline + soft elevation */
+.rda-panel {
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Data readout — every number in mono, tabular */
+.rda-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
