@@ -1,0 +1,20 @@
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/node_modules/
+*.log
+
+# Python / backend
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/.venv/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# TS build info
+*.tsbuildinfo

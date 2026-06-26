@@ -1,0 +1,119 @@
+/* ============================================================================
+ * Red Dot AI — Color tokens
+ * One brand, two modes. :root is the LIGHT theme (marketing, rda.ai, decks,
+ * light-mode POCs). Add class="dark" or [data-theme="dark"] to flip to the
+ * DARK theme (DCWiz, DCverse, product POCs — the product default).
+ *
+ * Layers:
+ *   1. Brand constants  — the Red Dot, indigo ramp, signature values
+ *   2. Surface tokens   — bg / surface / text / border — RESOLVE per mode
+ *   3. Semantic tokens  — success / warning / error / info — shared, fixed hue
+ *   4. Data-viz palette  — telemetry hues used by the cooling/ops products
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- 1 · Brand constants ------------------------------------------------ */
+  --red-dot: #d42128;          /* THE Red Dot — logo mark, signature accent   */
+  --red-dot-hover: #b91d23;
+  --red-dot-press: #a3191e;
+  --red-dot-soft: rgba(212, 33, 40, 0.12);
+
+  --indigo: #283593;           /* brand indigo — light-mode primary           */
+  --indigo-strong: #1f2974;
+  --indigo-pale: #c8cfff;
+  --indigo-200: #a9b3ff;       /* dark-mode primary                            */
+  --indigo-300: #8492ff;
+
+  /* ---- 2 · Surface tokens (LIGHT) ---------------------------------------- */
+  --bg: #f8f9fa;               /* page background                              */
+  --surface: #ffffff;          /* cards, panels, sheets                        */
+  --surface-raised: #ffffff;
+  --surface-sunken: #f2f4f7;   /* wells, track, inset fields                   */
+
+  --text: #030303;             /* headings + primary body                      */
+  --text-secondary: #797986;   /* supporting copy, captions                    */
+  --text-tertiary: #9ca3af;    /* eyebrows, meta, faint labels                 */
+  --text-disabled: rgba(3, 3, 3, 0.38);
+  --text-on-primary: #ffffff;
+  --text-on-accent: #ffffff;
+
+  --border: #e5e7eb;           /* card / control outlines                      */
+  --border-strong: #d6dae1;
+  --divider: #f2f4f7;          /* hairlines inside surfaces                    */
+
+  --primary: var(--indigo);    /* primary action / link / active              */
+  --primary-hover: #20296f;
+  --primary-press: #1a2259;
+  --primary-soft: rgba(40, 53, 147, 0.08);
+  --primary-soft-12: rgba(40, 53, 147, 0.12);
+  --primary-ring: rgba(40, 53, 147, 0.30);
+
+  /* ---- 3 · Semantic tokens (shared across both modes) -------------------- */
+  --success: #10b981;
+  --success-fg: #0b815a;       /* text/icon on tinted bg                       */
+  --success-soft: rgba(16, 185, 129, 0.12);
+  --warning: #f79009;
+  --warning-fg: #b54708;
+  --warning-soft: rgba(247, 144, 9, 0.12);
+  --error: #f04438;
+  --error-fg: #b42318;
+  --error-soft: rgba(240, 68, 56, 0.12);
+  --info: #06aed4;
+  --info-fg: #0e7090;
+  --info-soft: rgba(6, 174, 212, 0.12);
+
+  /* ---- 4 · Data-viz / telemetry palette (product surfaces) -------------- */
+  --viz-air: #7c3aed;          /* air-side cooling                            */
+  --viz-liquid: #0e7490;       /* liquid-side / coolant                       */
+  --viz-cool: #059669;         /* setpoint / nominal                          */
+  --viz-warn: #d97706;         /* threshold approaching                       */
+  --viz-crit: #dc2626;         /* alarm (distinct from brand red)             */
+  --viz-hot: var(--red-dot);   /* injected load / hotspot                      */
+
+  /* ---- Focus ring -------------------------------------------------------- */
+  --focus-ring: 0 0 0 3px var(--primary-ring);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---- Surface tokens (DARK) -------------------------------------------- */
+  --bg: #020304;               /* near-black page                             */
+  --surface: #111827;          /* cards, panels                               */
+  --surface-raised: #1b2436;
+  --surface-sunken: #0c0c0d;
+
+  --text: #f0f0f2;
+  --text-secondary: #c3c3c9;
+  --text-tertiary: #a2a2ab;
+  --text-disabled: #797986;
+  --text-on-primary: #030303;  /* dark-mode primary is pale indigo            */
+  --text-on-accent: #ffffff;
+
+  --border: #2a2a2d;
+  --border-strong: #3a3a40;
+  --divider: #4d4d55;
+
+  --primary: var(--indigo-200);
+  --primary-hover: var(--indigo-300);
+  --primary-press: #6f7eff;
+  --primary-soft: rgba(169, 179, 255, 0.08);
+  --primary-soft-12: rgba(169, 179, 255, 0.12);
+  --primary-ring: rgba(169, 179, 255, 0.30);
+
+  /* Semantic stay the same hue; soft tints read fine on dark already. */
+  --success-fg: #3fc79a;
+  --warning-fg: #fdb022;
+  --error-fg: #f97066;
+  --info-fg: #67e3f9;
+
+  /* Telemetry — brighter ramps for dark product surfaces */
+  --viz-air: #c084fc;
+  --viz-liquid: #38bdf8;
+  --viz-cool: #34d399;
+  --viz-warn: #fbbf24;
+  --viz-crit: #f87171;
+}

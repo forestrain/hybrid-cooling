@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "dc_id": "hybrid_demo_v1",
+    "version": "1.0",
+    "description": "Hybrid liquid+air cooling demo datacenter — 2 rows x 4 racks, 8 servers each, 1 CDU, 1 CRAC.",
+    "site": "SIN-DC-04",
+    "schema_version": "2.1"
+  },
+  "geometry": {
+    "hall": { "dimensions_m": [12.0, 8.0, 3.2] },
+    "rows": 2,
+    "cols": 4,
+    "servers_per_rack": 8
+  },
+  "air_model": {
+    "crac_units": [
+      { "crac_id": "crac1", "setpoint_c": 22.0, "fan_power_w": 3000, "cop": 3.5 }
+    ],
+    "tau_s": 420.0
+  },
+  "liquid_topology": {
+    "fluids": [{ "fluid_id": "water", "rho": 992.2, "mu": 0.000653 }],
+    "cdu": { "cdu_id": "cdu1", "cop": 6.0 }
+  },
+  "controls": {
+    "pump": { "default_rpm_fraction": 0.8, "rated_power_w": 1500 },
+    "valve": { "default_opening": 1.0 },
+    "crac": { "default_setpoint_c": 22.0 }
+  },
+  "safety_limits": {
+    "server_air_inlet_max_c": 32.0,
+    "cold_plate_max_c": 65.0,
+    "coolant_supply_max_c": 35.0,
+    "coolant_return_max_c": 45.0,
+    "rack_power_max_w": 45000
+  },
+  "simulation": {
+    "dt_s": 30.0,
+    "ode_method": "RK45",
+    "default_speed_x": 5
+  }
+}
